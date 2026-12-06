@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46516e"/></marker>
+  </defs>
+  <style>
+    .o { fill: #eff5ff; stroke: #3b82f6; stroke-width: 1.4; }
+    .p { fill: #effaf3; stroke: #15803d; stroke-width: 1.4; }
+    .x { fill: #fff3ee; stroke: #c2410c; stroke-width: 1.3; }
+    .r { fill: #f6f2ff; stroke: #7c3aed; stroke-width: 1.3; }
+    .t { fill: #111a33; font-weight: 700; font-size: 11.5px; }
+    .k { fill: #46516e; font-size: 9.5px; font-family: JetBrains Mono, Consolas, monospace; }
+    .s { fill: #46516e; font-size: 10px; }
+    .l { stroke: #46516e; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+    .g { stroke: #15803d; stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; marker-end: url(#a); }
+  </style>
+  <rect class="o" x="10" y="40" width="130" height="54" rx="10"/>
+  <text class="t" x="22" y="62">Aguardando PIX</text>
+  <text class="k" x="22" y="80">PENDING</text>
+  <rect class="o" x="200" y="40" width="130" height="54" rx="10"/>
+  <text class="t" x="212" y="62">Em análise</text>
+  <text class="k" x="212" y="80">WAITING_PAYMENT</text>
+  <rect class="p" x="390" y="40" width="130" height="54" rx="10"/>
+  <text class="t" x="402" y="62">Pago</text>
+  <text class="k" x="402" y="80">PAID</text>
+  <rect class="p" x="580" y="40" width="130" height="54" rx="10"/>
+  <text class="t" x="592" y="62">Entregue</text>
+  <text class="k" x="592" y="80">DELIVERED</text>
+
+  <path class="l" d="M140 67 H198"/>
+  <text class="s" x="146" y="60">Já paguei</text>
+  <path class="l" d="M330 67 H388"/>
+  <text class="s" x="334" y="60">Confirmar</text>
+  <path class="l" d="M520 67 H578"/>
+  <text class="s" x="528" y="60">entrega</text>
+  <path class="l" d="M75 40 C 75 -10, 455 -10, 455 38"/>
+  <text class="s" x="190" y="26">Mercado Pago: a API confirma o pagamento (sem "Já paguei")</text>
+
+  <rect class="x" x="10" y="170" width="150" height="54" rx="10"/>
+  <text class="t" x="22" y="192">Expirado ou cancelado</text>
+  <text class="k" x="22" y="210">EXPIRED · CANCELLED</text>
+  <rect class="x" x="200" y="170" width="130" height="54" rx="10"/>
+  <text class="t" x="212" y="192">Falhou</text>
+  <text class="k" x="212" y="210">FAILED</text>
+  <rect class="r" x="520" y="170" width="150" height="54" rx="10"/>
+  <text class="t" x="532" y="192">Reembolsado</text>
+  <text class="k" x="532" y="210">REFUNDED</text>
+
+  <path class="l" d="M60 94 V168"/>
+  <text class="s" x="66" y="136">prazo esgotado</text>
+  <text class="s" x="66" y="149">ou o cliente cancelou</text>
+  <path class="l" d="M265 94 V168"/>
+  <text class="s" x="271" y="136">Recusar ou</text>
+  <text class="s" x="271" y="149">limite da conferência</text>
+  <path class="l" d="M480 94 V140 H580 V168"/>
+  <path class="l" d="M645 94 V140 H610 V168"/>
+  <text class="s" x="560" y="133">Reembolsar</text>
+  <path class="g" d="M85 224 V262 H440 V96"/>
+  <path d="M265 224 V262" stroke="#15803d" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/>
+  <text class="s" x="96" y="282">♻️ Recuperar: o cliente provou que pagou depois; o estoque é reservado de novo e o pedido é entregue.</text>
+</svg>

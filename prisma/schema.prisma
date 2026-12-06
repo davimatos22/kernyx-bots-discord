@@ -1,0 +1,933 @@
+// =====================================================================
+// Schema do banco de dados
+// Pacote 1: base, produtos, carrinho e pedidos
+// Pacote 2: pagamento PIX com conferência manual
+// Pacote 3: cupons, tickets de suporte e estatísticas
+// Melhorias: bloqueio de clientes, reembolso, entrega por arquivo,
+//            cópia da entrega na venda e avaliações
+//
+// Convenções:
+//  - Valores em dinheiro são sempre inteiros em CENTAVOS (ex.: R$ 19,90 = 1990).
+//  - Nomes de tabelas/colunas no banco ficam em snake_case (@@map / @map).
+// =====================================================================
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------
+
+/// Como o produto é entregue após o pagamento aprovado.
+enum DeliveryType {
+  TEXT // texto fixo (ex.: instruções)
+  LINK // link fixo
+  KEY // uma chave/código diferente por unidade (vem do estoque de itens)
+  FILE // arquivo enviado pela administração (um por produto)
+  MANUAL // a equipe entrega manualmente
+  ROLE // um cargo no servidor, para sempre ou por alguns dias (ex.: VIP 30 dias)
+}
+
+/// Como o estoque do produto é controlado.
+enum StockMode {
+  UNLIMITED // sem limite
+  COUNTER // contador simples (ex.: 10 unidades)
+  ITEMS // cada unidade é um item (ex.: uma chave por linha)
+}
+
+enum StockItemStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum ReservationStatus {
+  ACTIVE // segurando estoque para um pedido em aberto
+  RELEASED // devolvida ao estoque (expirou, cancelou ou falhou)
+  CONSUMED // virou venda (pedido pago)
+}
+
+enum StockMovementType {
+  RESTOCK // entrada de estoque
+  ADJUST // ajuste manual de um administrador
+  RESERVE // reserva para um pedido
+  RELEASE // devolução de uma reserva
+  SALE // venda confirmada
+}
+
+enum CouponType {
+  PERCENT // porcentagem do subtotal (ex.: 10 = 10%)
+  FIXED // valor fixo em centavos
+}
+
+enum TicketStatus {
+  OPEN
+  CLOSED
+}
+
+/// Situação de uma conta de recebimento conectada (Mercado Pago).
+enum PaymentIntegrationStatus {
+  CONNECTED // funcionando
+  ERROR // o último teste ou cobrança falhou (ex.: Mercado Pago fora do ar, conta sem chave PIX)
+  EXPIRED // a autorização venceu e não deu para renovar: conectar de novo
+  REVOKED // o dono tirou a autorização no Mercado Pago: conectar de novo
+  DISCONNECTED // desconectada pela loja (ou trocada por outra conta)
+}
+
+/// Etapas da ativação de um plano vendido na loja oficial do Kernyx (prazo de até 72 horas).
+/// "Atrasado" não é uma etapa: é calculado (prazo vencido sem ativação).
+enum ActivationStatus {
+  WAITING // pagamento confirmado, aguardando a equipe começar
+  IN_PROGRESS // a equipe está preparando o bot
+  READY // pronto para entrega: convite enviado, falta o cliente adicionar
+  ACTIVATED // bot funcionando no servidor do cliente (entregue)
+  CANCELLED // pedido reembolsado antes da ativação
+}
+
+enum OrderStatus {
+  PENDING
+  WAITING_PAYMENT
+  PAID
+  DELIVERED
+  CANCELLED
+  EXPIRED
+  REFUNDED
+  FAILED
+}
+
+// ---------------------------------------------------------------------
+// Usuários
+// ---------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(cuid())
+  discordId String   @unique @map("discord_id")
+  username  String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  /// Cliente bloqueado não consegue finalizar compras.
+  blockedAt     DateTime? @map("blocked_at")
+  blockedReason String?   @map("blocked_reason")
+  blockedBy     String?   @map("blocked_by")
+
+  orders     Order[]
+  cart       Cart?
+  roleGrants RoleGrant[]
+  tickets    Ticket[]
+  reviews    Review[]
+
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  emoji       String?
+  position    Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id              String       @id @default(cuid())
+  name            String
+  description     String?
+  priceCents      Int          @map("price_cents")
+  imageUrl        String?      @map("image_url")
+  categoryId      String?      @map("category_id")
+  active          Boolean      @default(false)
+  deliveryType    DeliveryType @map("delivery_type")
+  /// Conteúdo entregue para TEXT/LINK. É sensível: nunca aparece em embeds públicos.
+  deliveryContent String?      @map("delivery_content")
+  /// Entrega ROLE: o cargo dado e por quantos dias (null = para sempre).
+  deliveryRoleId  String?      @map("delivery_role_id")
+  roleDays        Int?         @map("role_days")
+  /// Promoção relâmpago: preço especial até promoEndsAt (depois volta ao normal sozinho).
+  promoPriceCents Int?         @map("promo_price_cents")
+  promoEndsAt     DateTime?    @map("promo_ends_at")
+  /// Variação de outro produto (ex.: "VIP 90 dias" é variação do "VIP 30 dias"): aparece como opção no anúncio dele.
+  variantOfId     String?      @map("variant_of_id")
+  stockMode       StockMode    @map("stock_mode")
+  /// Unidades disponíveis quando stockMode = COUNTER.
+  stockCount      Int          @default(0) @map("stock_count")
+  /// Produto "removido": some da loja, mas o histórico de pedidos continua íntegro.
+  archivedAt      DateTime?    @map("archived_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  category     Category?          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variantOf    Product?           @relation("Variants", fields: [variantOfId], references: [id], onDelete: SetNull)
+  variants     Product[]          @relation("Variants")
+  stockAlerts  StockAlert[]
+  stockItems   StockItem[]
+  reservations StockReservation[]
+  movements    StockMovement[]
+  cartItems    CartItem[]
+  orderItems   OrderItem[]
+  files        ProductFile[]
+  posts        ProductPost[]
+
+  @@index([categoryId, active])
+  @@map("products")
+}
+
+// ---------------------------------------------------------------------
+// Estoque
+// ---------------------------------------------------------------------
+
+/// Uma unidade individual de estoque (ex.: uma chave/código).
+model StockItem {
+  id            String          @id @default(cuid())
+  productId     String          @map("product_id")
+  /// Conteúdo sensível entregue ao cliente (ex.: a chave).
+  content       String
+  status        StockItemStatus @default(AVAILABLE)
+  reservationId String?         @map("reservation_id")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  reservedAt    DateTime?       @map("reserved_at")
+  soldAt        DateTime?       @map("sold_at")
+
+  product     Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  reservation StockReservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+
+  @@unique([productId, content])
+  @@index([productId, status])
+  @@index([reservationId])
+  @@map("stock_items")
+}
+
+/// Estoque "segurado" para um item de pedido enquanto o pagamento não acontece.
+model StockReservation {
+  id          String            @id @default(cuid())
+  orderItemId String            @unique @map("order_item_id")
+  productId   String            @map("product_id")
+  quantity    Int
+  status      ReservationStatus @default(ACTIVE)
+  createdAt   DateTime          @default(now()) @map("created_at")
+  releasedAt  DateTime?         @map("released_at")
+  consumedAt  DateTime?         @map("consumed_at")
+
+  orderItem OrderItem   @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  product   Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  items     StockItem[]
+
+  @@index([status])
+  @@map("stock_reservations")
+}
+
+/// Histórico de toda mudança de estoque (auditoria).
+model StockMovement {
+  id        String            @id @default(cuid())
+  productId String            @map("product_id")
+  type      StockMovementType
+  /// Variação do estoque disponível (positivo = entrou, negativo = saiu).
+  quantity  Int
+  reason    String?
+  /// Discord ID de quem fez a ação, ou "system".
+  actorId   String?           @map("actor_id")
+  orderId   String?           @map("order_id")
+  createdAt DateTime          @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@map("stock_movements")
+}
+
+// ---------------------------------------------------------------------
+// Carrinho
+// ---------------------------------------------------------------------
+
+model Cart {
+  id             String    @id @default(cuid())
+  userId         String    @unique @map("user_id")
+  /// Cupom escolhido pelo cliente (validado de novo ao finalizar).
+  couponCode     String?   @map("coupon_code")
+  /// Lembrete de carrinho esquecido enviado (sai de novo só se o carrinho mudar depois).
+  reminderSentAt DateTime? @map("reminder_sent_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+/// O carrinho guarda apenas produto e quantidade. O preço é sempre
+/// recalculado no servidor na hora de finalizar a compra.
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String   @map("cart_id")
+  productId String   @map("product_id")
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+// ---------------------------------------------------------------------
+// Pedidos
+// ---------------------------------------------------------------------
+
+model Order {
+  id                   String      @id @default(cuid())
+  /// Código amigável mostrado ao cliente (ex.: PED-7K3F9Q2M).
+  code                 String      @unique
+  userId               String      @map("user_id")
+  /// Nome do cliente no momento da compra.
+  customerName         String      @map("customer_name")
+  status               OrderStatus @default(PENDING)
+  subtotalCents        Int         @map("subtotal_cents")
+  discountCents        Int         @default(0) @map("discount_cents")
+  totalCents           Int         @map("total_cents")
+  couponCode           String?     @map("coupon_code")
+  /// "PIX" = PIX manual (chave da loja, a equipe confere); "MERCADO_PAGO" = cobrança própria, confirmada pela API.
+  paymentMethod        String      @default("PIX") @map("payment_method")
+  /// Conta do Mercado Pago que gerou a cobrança. Trocar de conta não muda pedidos antigos.
+  paymentIntegrationId String?     @map("payment_integration_id")
+  /// Cobrança no Mercado Pago (id da order na API Orders).
+  providerOrderId      String?     @unique @map("provider_order_id")
+  providerPaymentId    String?     @map("provider_payment_id")
+  /// Último status visto no Mercado Pago (ex.: action_required, processed).
+  providerStatus       String?     @map("provider_status")
+  /// "PIX copia e cola" da cobrança (o QR code é gerado a partir dele).
+  pixCopyPaste         String?     @map("pix_copy_paste")
+  providerCheckedAt    DateTime?   @map("provider_checked_at")
+  /// Último problema ao gerar ou conferir a cobrança (para a equipe).
+  providerError        String?     @map("provider_error")
+  expiresAt            DateTime    @map("expires_at")
+  reminderSentAt       DateTime?   @map("reminder_sent_at")
+  /// Quando o cliente clicou em "Já paguei".
+  paymentClaimedAt     DateTime?   @map("payment_claimed_at")
+  /// Nome do pagador informado pelo cliente (ajuda a achar o PIX no extrato).
+  payerName            String?     @map("payer_name")
+  /// Quem da equipe confirmou ou recusou o pagamento.
+  reviewedBy           String?     @map("reviewed_by")
+  /// Quando a equipe foi lembrada de um pagamento parado na conferência.
+  staffAlertSentAt     DateTime?   @map("staff_alert_sent_at")
+  refundedAt           DateTime?   @map("refunded_at")
+  refundReason         String?     @map("refund_reason")
+  paidAt               DateTime?   @map("paid_at")
+  deliveredAt          DateTime?   @map("delivered_at")
+  cancelledAt          DateTime?   @map("cancelled_at")
+  cancelReason         String?     @map("cancel_reason")
+  /// Observações de entrega NÃO sensíveis (nunca a chave em si).
+  deliveryInfo         String?     @map("delivery_info")
+  createdAt            DateTime    @default(now()) @map("created_at")
+  updatedAt            DateTime    @updatedAt @map("updated_at")
+
+  user               User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  paymentIntegration PaymentIntegration? @relation(fields: [paymentIntegrationId], references: [id], onDelete: Restrict)
+  items              OrderItem[]
+  tickets            Ticket[]
+  review             Review?
+  paymentEvents      PaymentEvent[]
+  activation         PlanActivation?
+  channel            OrderChannel?
+
+  @@index([userId, createdAt])
+  @@index([status, expiresAt])
+  @@index([paidAt])
+  @@index([paymentMethod, status])
+  @@index([paymentIntegrationId])
+  @@map("orders")
+}
+
+/// Cada item guarda uma "foto" do produto no momento da compra
+/// (nome, preço e tipo de entrega), para o histórico não mudar
+/// se o produto for editado depois.
+model OrderItem {
+  id               String       @id @default(cuid())
+  orderId          String       @map("order_id")
+  productId        String       @map("product_id")
+  productName      String       @map("product_name")
+  unitPriceCents   Int          @map("unit_price_cents")
+  quantity         Int
+  totalCents       Int          @map("total_cents")
+  deliveryType     DeliveryType @map("delivery_type")
+  /// Cópia do texto/link entregue no momento da venda (mudanças no produto não afetam quem já comprou).
+  deliverySnapshot String?      @map("delivery_snapshot")
+  /// Arquivo entregue no momento da venda.
+  deliveryFileId   String?      @map("delivery_file_id")
+  /// Cargo e prazo (em dias, por unidade) no momento da venda. null em roleDays = para sempre.
+  deliveryRoleId   String?      @map("delivery_role_id")
+  roleDays         Int?         @map("role_days")
+  createdAt        DateTime     @default(now()) @map("created_at")
+
+  order        Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product           @relation(fields: [productId], references: [id], onDelete: Restrict)
+  reservation  StockReservation?
+  deliveryFile ProductFile?      @relation(fields: [deliveryFileId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+// ---------------------------------------------------------------------
+// Configurações e logs
+// ---------------------------------------------------------------------
+
+/// Configurações editáveis pelo /config (chave → valor JSON).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("settings")
+}
+
+/// Registro de eventos importantes. Nunca guarde segredos aqui.
+model AuditLog {
+  id         String   @id @default(cuid())
+  type       String
+  /// Discord ID de quem fez a ação, ou "system".
+  actorId    String?  @map("actor_id")
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  data       Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([type, createdAt])
+  @@index([targetType, targetId])
+  @@map("audit_logs")
+}
+
+// ---------------------------------------------------------------------
+// Cupons
+// ---------------------------------------------------------------------
+
+model Coupon {
+  id            String     @id @default(cuid())
+  /// Código digitado pelo cliente, sempre em MAIÚSCULAS.
+  code          String     @unique
+  type          CouponType
+  /// PERCENT: 1 a 100. FIXED: centavos.
+  value         Int
+  minOrderCents Int        @default(0) @map("min_order_cents")
+  /// null = usos ilimitados.
+  maxUses       Int?       @map("max_uses")
+  /// Pedidos em andamento ou pagos usando o cupom (volta se o pedido for cancelado/expirar).
+  usesCount     Int        @default(0) @map("uses_count")
+  /// Usos por cliente. null = ilimitado.
+  perUserLimit  Int?       @default(1) @map("per_user_limit")
+  expiresAt     DateTime?  @map("expires_at")
+  active        Boolean    @default(true)
+  createdBy     String?    @map("created_by")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+
+  @@map("coupons")
+}
+
+// ---------------------------------------------------------------------
+// Tickets de suporte
+// ---------------------------------------------------------------------
+
+model Ticket {
+  id                  String       @id @default(cuid())
+  /// Número amigável (#0001).
+  number              Int          @unique @default(autoincrement())
+  userId              String       @map("user_id")
+  orderId             String?      @map("order_id")
+  channelId           String?      @unique @map("channel_id")
+  reason              String
+  description         String?
+  status              TicketStatus @default(OPEN)
+  /// Discord ID de quem da equipe assumiu o atendimento.
+  claimedBy           String?      @map("claimed_by")
+  /// Aviso de inatividade enviado no canal (o ticket fecha se ninguém responder).
+  inactivityWarnedAt  DateTime?    @map("inactivity_warned_at")
+  inactivityWarningId String?      @map("inactivity_warning_id")
+  closedBy            String?      @map("closed_by")
+  createdAt           DateTime     @default(now()) @map("created_at")
+  closedAt            DateTime?    @map("closed_at")
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order      Order?            @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  transcript TicketTranscript?
+
+  @@index([userId, status])
+  @@index([status])
+  @@map("tickets")
+}
+
+/// Conversa de um ticket fechado (texto), para a equipe da loja consultar no painel web. Dado pessoal de
+/// quem comprou: fica 90 dias (expiresAt) e é apagada sozinha por uma tarefa do bot.
+model TicketTranscript {
+  id        String   @id @default(cuid())
+  ticketId  String   @unique @map("ticket_id")
+  content   String
+  /// Mensagens de pessoas (sem contar as do bot).
+  messages  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  expiresAt DateTime @map("expires_at")
+
+  ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@map("ticket_transcripts")
+}
+
+// ---------------------------------------------------------------------
+// Arquivos de entrega
+// ---------------------------------------------------------------------
+
+/// Arquivo entregue ao cliente. Nunca é apagado: pedidos antigos continuam
+/// recebendo o arquivo da época da compra. O mais recente é o atual.
+model ProductFile {
+  id          String   @id @default(cuid())
+  productId   String   @map("product_id")
+  name        String
+  contentType String?  @map("content_type")
+  size        Int
+  data        Bytes
+  uploadedBy  String?  @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([productId, createdAt])
+  @@map("product_files")
+}
+
+// ---------------------------------------------------------------------
+// Avaliações
+// ---------------------------------------------------------------------
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String   @unique @map("order_id")
+  userId    String   @map("user_id")
+  /// 1 a 5 estrelas.
+  rating    Int
+  comment   String?
+  /// Ocultada pela equipe: some do canal e das médias.
+  hidden    Boolean  @default(false)
+  /// Mensagem publicada no canal de avaliações.
+  messageId String?  @map("message_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([hidden, createdAt])
+  @@map("reviews")
+}
+
+// ---------------------------------------------------------------------
+// Anúncios de produtos em canais
+// ---------------------------------------------------------------------
+
+/// Mensagem pública com um produto (foto, preço e botão de comprar).
+/// O bot atualiza essas mensagens sozinho quando o produto ou o estoque mudam.
+model ProductPost {
+  id        String   @id @default(cuid())
+  productId String   @map("product_id")
+  channelId String   @map("channel_id")
+  messageId String   @unique @map("message_id")
+  /// "everyone" ou "here" quando o anúncio marcou o servidor.
+  mention   String?
+  createdBy String?  @map("created_by")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("product_posts")
+}
+
+// ---------------------------------------------------------------------
+// Canais de carrinho
+// ---------------------------------------------------------------------
+
+/// Canal privado de compra de um cliente (um por vez), na categoria de carrinhos.
+model CartChannel {
+  id             String    @id @default(cuid())
+  discordId      String    @unique @map("discord_id")
+  channelId      String    @unique @map("channel_id")
+  /// Última interação do cliente no canal (para apagar canais abandonados).
+  lastActivityAt DateTime  @default(now()) @map("last_activity_at")
+  /// Quando o canal será apagado (marcado depois da entrega). null = sem data.
+  closeAt        DateTime? @map("close_at")
+  /// Fechamento já começou (histórico salvo); falta só apagar o canal.
+  closedAt       DateTime? @map("closed_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  @@map("cart_channels")
+}
+
+/// Sessão do painel web (login com o Discord). Só o hash do cookie fica no banco.
+model DashboardSession {
+  id            String    @id @default(cuid())
+  tokenHash     String    @unique @map("token_hash")
+  discordUserId String    @map("discord_user_id")
+  username      String
+  avatar        String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  expiresAt     DateTime  @map("expires_at")
+  lastSeenAt    DateTime  @default(now()) @map("last_seen_at")
+  revokedAt     DateTime? @map("revoked_at")
+
+  @@index([discordUserId])
+  @@index([expiresAt])
+  @@map("dashboard_sessions")
+}
+
+/// Fila de comandos do painel web: o painel grava o pedido de ação e o bot da loja executa com os
+/// mesmos serviços dos botões do Discord. requestKey (único) impede repetir a ação num clique duplo.
+model DashboardCommand {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  /// PENDING → RUNNING → DONE | FAILED | EXPIRED
+  status      String    @default("PENDING")
+  requestedBy String    @map("requested_by")
+  requestKey  String    @unique @map("request_key")
+  /// Texto para quem pediu (sem detalhe técnico).
+  message     String?
+  errorCode   String?   @map("error_code")
+  result      Json?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  expiresAt   DateTime  @map("expires_at")
+  startedAt   DateTime? @map("started_at")
+  finishedAt  DateTime? @map("finished_at")
+
+  @@index([status, createdAt])
+  @@map("dashboard_commands")
+}
+
+/// "state" do login do painel com o Discord: uso único, guardado como hash, com o PKCE cifrado.
+model DashboardLoginState {
+  id              String    @id @default(cuid())
+  stateHash       String    @unique @map("state_hash")
+  codeVerifierEnc String    @map("code_verifier_enc")
+  returnTo        String?   @map("return_to")
+  expiresAt       DateTime  @map("expires_at")
+  usedAt          DateTime? @map("used_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("dashboard_login_states")
+}
+
+/// Canal privado de um pedido (pagamento, "Já paguei" e entrega), separado do canal de carrinho.
+model OrderChannel {
+  id        String    @id @default(cuid())
+  orderId   String    @unique @map("order_id")
+  discordId String    @map("discord_id")
+  channelId String    @unique @map("channel_id")
+  /// Quando o canal será apagado (depois da entrega ou do fim do pedido). null = sem data.
+  closeAt   DateTime? @map("close_at")
+  /// Fechamento já começou (histórico salvo); falta só apagar o canal.
+  closedAt  DateTime? @map("closed_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([discordId])
+  @@map("order_channels")
+}
+
+// ---------------------------------------------------------------------
+// Cargos vendidos
+// ---------------------------------------------------------------------
+
+/// Cargo que um cliente comprou. Um registro por cliente e cargo: comprar de novo soma os dias.
+model RoleGrant {
+  id         String    @id @default(cuid())
+  userId     String    @map("user_id")
+  roleId     String    @map("role_id")
+  /// Produto da compra mais recente (para o botão "Renovar").
+  productId  String    @map("product_id")
+  /// Até quando vale. null = para sempre.
+  expiresAt  DateTime? @map("expires_at")
+  /// Quando o bot conseguiu dar o cargo no Discord. null = ainda falta (ele tenta de novo).
+  appliedAt  DateTime? @map("applied_at")
+  /// Última compra ou renovação (o lembrete não sai logo depois de comprar).
+  renewedAt  DateTime  @default(now()) @map("renewed_at")
+  /// Lembrete de renovação enviado (perto de vencer).
+  remindedAt DateTime? @map("reminded_at")
+  /// Quando o cargo foi tirado (venceu ou reembolso). null = ativo.
+  removedAt  DateTime? @map("removed_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+  @@index([removedAt, expiresAt])
+  @@map("role_grants")
+}
+
+// ---------------------------------------------------------------------
+// Moderação (Nyx)
+// ---------------------------------------------------------------------
+
+enum ModActionType {
+  WARN // aviso
+  TIMEOUT // castigo (silenciado por um tempo)
+  UNTIMEOUT // castigo tirado
+  KICK // expulso
+  BAN // banido
+  UNBAN // desbanido
+  PURGE // mensagens apagadas em massa
+  AUTOMOD // mensagem apagada pela moderação automática
+}
+
+/// Histórico de moderação de cada membro.
+model ModAction {
+  id              String        @id @default(cuid())
+  /// Discord ID de quem recebeu a ação.
+  targetId        String        @map("target_id")
+  targetName      String        @map("target_name")
+  /// Discord ID de quem aplicou, ou "system" (a Nyx).
+  moderatorId     String        @map("moderator_id")
+  type            ModActionType
+  reason          String?
+  durationMinutes Int?          @map("duration_minutes")
+  createdAt       DateTime      @default(now()) @map("created_at")
+
+  @@index([targetId, createdAt])
+  @@map("mod_actions")
+}
+
+/// Cópia de segurança dos cargos, canais e de quem tinha cada cargo (para restaurar depois de um ataque).
+model ServerBackup {
+  id        String   @id @default(cuid())
+  /// Discord ID de quem pediu, ou "system" (cópia diária).
+  createdBy String   @map("created_by")
+  roles     Int
+  channels  Int
+  data      Json
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("server_backups")
+}
+
+/// Painel de cargos por botão: cada membro pega ou tira os cargos da lista.
+model RolePanel {
+  id          String   @id @default(cuid())
+  channelId   String   @map("channel_id")
+  messageId   String?  @map("message_id")
+  title       String
+  description String?
+  roleIds     String[] @map("role_ids")
+  createdBy   String   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("role_panels")
+}
+
+// ---------------------------------------------------------------------
+// Avisos de reposição e sorteios (Kex)
+// ---------------------------------------------------------------------
+
+/// "Me avisa quando voltar": o cliente recebe uma mensagem quando o produto volta ao estoque.
+model StockAlert {
+  id        String   @id @default(cuid())
+  discordId String   @map("discord_id")
+  productId String   @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([discordId, productId])
+  @@index([productId])
+  @@map("stock_alerts")
+}
+
+model Giveaway {
+  id            String    @id @default(cuid())
+  channelId     String    @map("channel_id")
+  messageId     String?   @map("message_id")
+  prize         String
+  winnersCount  Int       @map("winners_count")
+  /// Só quem já comprou na loja pode participar.
+  customersOnly Boolean   @default(false) @map("customers_only")
+  endsAt        DateTime  @map("ends_at")
+  endedAt       DateTime? @map("ended_at")
+  winnerIds     String[]  @map("winner_ids")
+  createdBy     String    @map("created_by")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  entries GiveawayEntry[]
+
+  @@index([endedAt, endsAt])
+  @@map("giveaways")
+}
+
+model GiveawayEntry {
+  giveawayId String   @map("giveaway_id")
+  discordId  String   @map("discord_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  giveaway Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+
+  @@id([giveawayId, discordId])
+  @@map("giveaway_entries")
+}
+
+// ---------------------------------------------------------------------
+// Pagamentos automáticos (Mercado Pago)
+// ---------------------------------------------------------------------
+
+/// Conta do Mercado Pago autorizada pelo dono da loja (OAuth). Os acessos ficam criptografados
+/// (AES-256-GCM, chave SECRET_KEY) e nunca aparecem no Discord. Nunca é apagada: os pedidos
+/// antigos continuam ligados à conta que gerou a cobrança.
+model PaymentIntegration {
+  id               String                   @id @default(cuid())
+  provider         String                   @default("MERCADO_PAGO")
+  status           PaymentIntegrationStatus @default(CONNECTED)
+  /// Número da conta no Mercado Pago (user_id). Toda cobrança conferida precisa ser desta conta.
+  accountId        String                   @map("account_id")
+  accountName      String?                  @map("account_name")
+  /// E-mail com parte escondida (ex.: jo***@gmail.com), só para a loja reconhecer a conta.
+  accountEmailHint String?                  @map("account_email_hint")
+  accessTokenEnc   String?                  @map("access_token_enc")
+  refreshTokenEnc  String?                  @map("refresh_token_enc")
+  tokenExpiresAt   DateTime?                @map("token_expires_at")
+  scope            String?
+  liveMode         Boolean                  @default(true) @map("live_mode")
+  connectedBy      String                   @map("connected_by")
+  connectedAt      DateTime                 @default(now()) @map("connected_at")
+  lastCheckedAt    DateTime?                @map("last_checked_at")
+  lastError        String?                  @map("last_error")
+  disconnectedAt   DateTime?                @map("disconnected_at")
+  disconnectedBy   String?                  @map("disconnected_by")
+  createdAt        DateTime                 @default(now()) @map("created_at")
+  updatedAt        DateTime                 @updatedAt @map("updated_at")
+
+  orders Order[]
+  events PaymentEvent[]
+
+  @@index([provider, status])
+  @@index([accountId])
+  @@map("payment_integrations")
+}
+
+/// Histórico de cada conversa com o Mercado Pago sobre um pedido (criar, conferir, cancelar,
+/// reembolsar). Serve para reconciliação e suporte; não guarda dados sensíveis.
+model PaymentEvent {
+  id              String   @id @default(cuid())
+  orderId         String?  @map("order_id")
+  integrationId   String?  @map("integration_id")
+  /// create, webhook, reconcile, customer_check, cancel, refund
+  source          String
+  providerOrderId String?  @map("provider_order_id")
+  providerStatus  String?  @map("provider_status")
+  /// paid, pending, closed, refunded, mismatch, error...
+  outcome         String
+  detail          String?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  order       Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  integration PaymentIntegration? @relation(fields: [integrationId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+  @@index([createdAt])
+  @@map("payment_events")
+}
+
+/// Pedido de conexão do Mercado Pago em andamento (central do Kernyx): liga a volta da
+/// autorização à loja e à pessoa que clicou. Uso único, vale 15 minutos.
+model OAuthState {
+  id              String    @id @default(cuid())
+  /// Resumo (SHA-256) do "state" enviado ao Mercado Pago: o valor em si nunca é guardado.
+  stateHash       String    @unique @map("state_hash")
+  tenantId        String    @map("tenant_id")
+  discordUserId   String    @map("discord_user_id")
+  guildId         String    @map("guild_id")
+  codeVerifierEnc String    @map("code_verifier_enc")
+  expiresAt       DateTime  @map("expires_at")
+  usedAt          DateTime? @map("used_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([expiresAt])
+  @@map("oauth_states")
+}
+
+/// Aviso (webhook) recebido do Mercado Pago (central do Kernyx). Gravado antes de responder,
+/// para nada se perder; o mesmo aviso repetido é ignorado.
+model WebhookEvent {
+  id           String    @id @default(cuid())
+  provider     String    @default("MERCADO_PAGO")
+  /// Identificador do aviso (x-request-id) ou tópico + recurso + ação.
+  dedupeKey    String    @unique @map("dedupe_key")
+  topic        String
+  action       String?
+  resourceId   String    @map("resource_id")
+  /// Conta do Mercado Pago a que o aviso se refere (user_id).
+  accountId    String?   @map("account_id")
+  payload      Json
+  dispatchedAt DateTime? @map("dispatched_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  @@index([accountId, createdAt])
+  @@map("webhook_events")
+}
+
+// ---------------------------------------------------------------------
+// Ativação dos planos da loja oficial do Kernyx (prazo de até 72 horas)
+// ---------------------------------------------------------------------
+
+/// Um plano pago na loja oficial (central) precisa ser ativado pela equipe: criar o bot do
+/// cliente e colocá-lo no servidor dele. O prazo comunicado é de até 72 horas corridas a partir
+/// da confirmação do pagamento. Nada é marcado como entregue sozinho.
+model PlanActivation {
+  id              String           @id @default(cuid())
+  orderId         String           @unique @map("order_id")
+  status          ActivationStatus @default(WAITING)
+  /// Início do prazo: a confirmação do pagamento (paid_at do pedido), em UTC.
+  startsAt        DateTime         @map("starts_at")
+  /// Prazo final: início + 72 horas corridas.
+  dueAt           DateTime         @map("due_at")
+  /// Observação da equipe, sem dados sensíveis (ex.: "aguardando o ID do servidor").
+  note            String?
+  /// Quem da equipe mexeu por último na ativação.
+  handledBy       String?          @map("handled_by")
+  /// Servidor do Discord onde o bot do cliente vai ficar (o cliente informa pelo botão
+  /// "Informar meu servidor"; na renovação, vem da ativação anterior do mesmo cliente).
+  guildId         String?          @map("guild_id")
+  guildInformedAt DateTime?        @map("guild_informed_at")
+  startedAt       DateTime?        @map("started_at")
+  readyAt         DateTime?        @map("ready_at")
+  activatedAt     DateTime?        @map("activated_at")
+  cancelledAt     DateTime?        @map("cancelled_at")
+  /// Avisos já enviados: "inicio" (cliente e equipe), "24h", "12h", "3h" e "atraso".
+  alertsSent      String[]         @default([]) @map("alerts_sent")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueAt])
+  @@map("plan_activations")
+}

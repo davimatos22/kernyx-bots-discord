@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 330" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46516e"/></marker>
+  </defs>
+  <style>
+    .lane { fill: #f6f7fb; stroke: #d9dfec; }
+    .h { fill: #0f2a5c; font-weight: 700; font-size: 10.5px; letter-spacing: .06em; }
+    .s { fill: #111a33; font-size: 10.2px; }
+    .m { fill: #46516e; font-size: 9.6px; }
+    .l { stroke: #3b82f6; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+    .r { stroke: #0ea5c6; stroke-width: 1.3; fill: none; marker-end: url(#a); stroke-dasharray: 4 3; }
+    .sec { fill: #0f2a5c; font-weight: 700; font-size: 11px; }
+  </style>
+  <rect class="lane" x="10" y="10" width="160" height="310" rx="8"/>
+  <rect class="lane" x="190" y="10" width="160" height="310" rx="8"/>
+  <rect class="lane" x="370" y="10" width="160" height="310" rx="8"/>
+  <rect class="lane" x="550" y="10" width="160" height="310" rx="8"/>
+  <text class="h" x="22" y="30">DONO DA LOJA / CLIENTE</text>
+  <text class="h" x="202" y="30">KEX DA LOJA</text>
+  <text class="h" x="382" y="30">SITE DO KERNYX</text>
+  <text class="h" x="562" y="30">MERCADO PAGO</text>
+
+  <text class="sec" x="22" y="54">Conectar a conta (uma vez)</text>
+  <path class="l" d="M90 66 H268"/><text class="m" x="22" y="78">/config pagamentos → Conectar</text>
+  <path class="l" d="M270 90 H448"/><text class="m" x="200" y="102">link assinado (15 min)</text>
+  <path class="l" d="M450 114 H628"/><text class="m" x="380" y="126">autorização com PKCE</text>
+  <path class="r" d="M628 138 H452"/><text class="m" x="560" y="150">código (state de uso único)</text>
+  <text class="m" x="380" y="166">troca por acessos e guarda</text>
+  <text class="m" x="380" y="178">criptografados (AES-256-GCM)</text>
+  <path class="r" d="M448 190 H272"/><text class="m" x="200" y="202">aviso: conta conectada</text>
+
+  <text class="sec" x="22" y="230">Cada venda</text>
+  <path class="l" d="M90 242 H268"/><text class="m" x="22" y="254">confirma o pedido</text>
+  <path class="l" d="M270 260 H628"/><text class="m" x="200" y="272">cria a cobrança PIX (API Orders, chave de idempotência)</text>
+  <path class="r" d="M628 284 H452"/><text class="m" x="560" y="296">aviso assinado (webhook)</text>
+  <path class="r" d="M448 300 H272"/><text class="m" x="380" y="312">LISTEN/NOTIFY → Kex consulta a API e só então entrega</text>
+</svg>

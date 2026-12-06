@@ -1,0 +1,80 @@
+{
+  "name": "kernyx-bots-discord",
+  "version": "0.1.0",
+  "description": "Kernyx: bot de vendas com PIX (Store) e segurança com captcha (Guard) para Discord",
+  "license": "MIT",
+  "author": "Davi Boscato de Matos",
+  "repository": "github:davimatos22/kernyx-bots-discord",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "dev:nyx": "tsx watch src/index.ts --env=.env.nyx",
+    "predev": "prisma generate",
+    "build": "tsc -p tsconfig.json",
+    "prebuild": "prisma generate",
+    "start": "node dist/index.js",
+    "web": "tsx watch src/web/index.ts",
+    "start:web": "node dist/web/index.js",
+    "painel": "tsx watch src/painel/index.ts",
+    "start:painel": "node dist/painel/index.js",
+    "chave": "node -e \"console.log('SECRET_KEY=' + require('crypto').randomBytes(32).toString('base64'))\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pretypecheck": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio",
+    "commands:deploy": "tsx src/scripts/deploy-commands.ts",
+    "commands:deploy:nyx": "tsx src/scripts/deploy-commands.ts --env=.env.nyx",
+    "db:backup": "tsx src/scripts/backup.ts",
+    "backup:ensaio": "tsx src/scripts/restore-drill.ts",
+    "cliente": "tsx src/scripts/clients.ts",
+    "precommands:deploy": "prisma generate",
+    "test": "vitest run",
+    "lint": "biome lint",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "ui:check": "tsx tests/live/check-discord-ui.ts",
+    "manual": "tsx src/scripts/manual.ts",
+    "como-funciona": "tsx src/scripts/como-funciona.ts",
+    "painel:previa": "tsx src/painel/previa/index.ts",
+    "painel:prints": "tsx src/scripts/painel-prints.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.0",
+    "@prisma/client": "7.10.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "discord.js": "14.27.0",
+    "dotenv": "18.0.6",
+    "pg": "8.23.1",
+    "pino": "10.4.0",
+    "pngjs": "5.0.0",
+    "qrcode": "1.5.4",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "24.19.1",
+    "@types/pg": "8.23.1",
+    "@types/pngjs": "6.0.5",
+    "@types/qrcode": "1.5.6",
+    "pino-pretty": "13.2.0",
+    "playwright-core": "1.63.0",
+    "prisma": "7.10.0",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  },
+  "overrides": {
+    "deepmerge-ts": "8.0.2",
+    "mysql2": "3.24.5"
+  },
+  "allowScripts": {
+    "prisma@7.10.0": true,
+    "@prisma/engines@7.10.0": true,
+    "esbuild@0.28.2": true
+  }
+}

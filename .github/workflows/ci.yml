@@ -1,0 +1,47 @@
+# Verificação automática a cada envio para o GitHub:
+# tipos, estilo do código e todos os testes (inclusive os com banco).
+name: Verificação
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: lojabot
+          POSTGRES_PASSWORD: lojabot
+          POSTGRES_DB: lojabot
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lojabot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://lojabot:lojabot@localhost:5432/lojabot
+      # O pg_dump precisa ser da mesma versão do banco (ou mais novo); o que vem na máquina do
+      # GitHub é mais antigo e recusa o banco 17 ("server version mismatch").
+      PG_DUMP_PATH: /usr/lib/postgresql/17/bin/pg_dump
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: pg_dump 17 (mesma versão do banco)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg-17.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          "$PG_DUMP_PATH" --version
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test

@@ -1,0 +1,830 @@
+[
+  {
+    "who": "admin",
+    "screen": "entrar",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "minhas-lojas",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "visao-geral",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "visao-geral-30-dias",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedidos",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedidos-filtro-vazio",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedido-conferir-pagamento",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedido-entregue",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produtos",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produto-nome-longo",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produto-cargo",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "estoque-chaves",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "categorias",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cupons",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "clientes",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cliente",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cliente-nome-longo",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "avaliacoes",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "tickets",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "ticket-aberto",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "ticket-fechado-conversa",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "registro",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "sorteios-e-copias",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "seguranca",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "configuracoes",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-esperando",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-feito",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-erro",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia-produtos",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia-pedidos",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vencida",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vencida-pedido",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "erro-404",
+    "width": 1366,
+    "status": 404,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "entrar",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "minhas-lojas",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "visao-geral",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "visao-geral-30-dias",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedidos",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedidos-filtro-vazio",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedido-conferir-pagamento",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "pedido-entregue",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produtos",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produto-nome-longo",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "produto-cargo",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "estoque-chaves",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "categorias",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cupons",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "clientes",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cliente",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "cliente-nome-longo",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "avaliacoes",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "tickets",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "ticket-aberto",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "ticket-fechado-conversa",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "registro",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "sorteios-e-copias",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "seguranca",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "configuracoes",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-esperando",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-feito",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "comando-erro",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia-produtos",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vazia-pedidos",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vencida",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "loja-vencida-pedido",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "admin",
+    "screen": "erro-404",
+    "width": 390,
+    "status": 404,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "minhas-lojas",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "visao-geral",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "pedido-conferir-pagamento",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "produto",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "ticket-aberto",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "erro-403-configuracoes",
+    "width": 1366,
+    "status": 403,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "minhas-lojas",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "visao-geral",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "pedido-conferir-pagamento",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "produto",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "ticket-aberto",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "equipe",
+    "screen": "erro-403-configuracoes",
+    "width": 390,
+    "status": 403,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "minhas-lojas",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-lojas",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ficha",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ficha-vazia",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ativacoes",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-saude",
+    "width": 1366,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "minhas-lojas",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-lojas",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ficha",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ficha-vazia",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-ativacoes",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  },
+  {
+    "who": "operador",
+    "screen": "central-saude",
+    "width": 390,
+    "status": 200,
+    "horizontalScroll": false,
+    "consoleErrors": [],
+    "cspViolations": []
+  }
+]

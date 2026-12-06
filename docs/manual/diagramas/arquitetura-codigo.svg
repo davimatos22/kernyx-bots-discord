@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46516e"/></marker>
+  </defs>
+  <style>
+    .layer { fill: #f6f7fb; stroke: #d9dfec; }
+    .b { fill: #eff5ff; stroke: #3b82f6; stroke-width: 1.2; }
+    .c { fill: #ecfbff; stroke: #0ea5c6; stroke-width: 1.2; }
+    .g { fill: #effaf3; stroke: #15803d; stroke-width: 1.2; }
+    .h { fill: #0f2a5c; font-weight: 700; font-size: 10.5px; letter-spacing: .06em; }
+    .t { fill: #111a33; font-weight: 700; font-size: 11px; }
+    .k { fill: #46516e; font-size: 9.5px; font-family: JetBrains Mono, Consolas, monospace; }
+    .l { stroke: #46516e; stroke-width: 1.2; fill: none; marker-end: url(#a); }
+  </style>
+  <rect class="layer" x="10" y="10" width="700" height="70" rx="10"/>
+  <text class="h" x="22" y="28">ENTRADAS</text>
+  <rect class="c" x="22" y="36" width="160" height="34" rx="7"/><text class="t" x="32" y="57">Discord (gateway)</text>
+  <rect class="c" x="196" y="36" width="160" height="34" rx="7"/><text class="t" x="206" y="57">Tarefas automáticas</text>
+  <rect class="c" x="370" y="36" width="160" height="34" rx="7"/><text class="t" x="380" y="57">Terminal (npm run …)</text>
+  <rect class="c" x="544" y="36" width="156" height="34" rx="7"/><text class="t" x="554" y="57">Site (HTTP)</text>
+
+  <rect class="layer" x="10" y="94" width="700" height="96" rx="10"/>
+  <text class="h" x="22" y="112">CAMADA DO DISCORD · src/discord</text>
+  <rect class="b" x="22" y="120" width="160" height="60" rx="7"/><text class="t" x="32" y="140">Comandos de barra</text><text class="k" x="32" y="158">commands/</text>
+  <rect class="b" x="196" y="120" width="160" height="60" rx="7"/><text class="t" x="206" y="140">Botões e formulários</text><text class="k" x="206" y="158">interactions/router.ts</text>
+  <rect class="b" x="370" y="120" width="160" height="60" rx="7"/><text class="t" x="380" y="140">Telas</text><text class="k" x="380" y="158">screens/ · ui/</text>
+  <rect class="b" x="544" y="120" width="156" height="60" rx="7"/><text class="t" x="554" y="140">Eventos e jobs</text><text class="k" x="554" y="158">events/ · jobs/</text>
+
+  <rect class="layer" x="10" y="204" width="700" height="80" rx="10"/>
+  <text class="h" x="22" y="222">REGRAS DE NEGÓCIO · src/modules (sem Discord)</text>
+  <text class="k" x="22" y="244">orders · payments · stock · cart · coupons · products · categories · tickets · reviews</text>
+  <text class="k" x="22" y="262">roles · licenses · activations · tenants · security · moderation · giveaways · settings · audit</text>
+
+  <rect class="g" x="10" y="298" width="340" height="52" rx="10"/>
+  <text class="t" x="22" y="320">Prisma 7 · src/database</text>
+  <text class="k" x="22" y="338">transações, updateMany condicional</text>
+  <rect class="g" x="370" y="298" width="340" height="52" rx="10"/>
+  <text class="t" x="382" y="320">PostgreSQL</text>
+  <text class="k" x="382" y="338">um schema por loja · LISTEN/NOTIFY</text>
+
+  <path class="l" d="M360 80 V92"/>
+  <path class="l" d="M360 190 V202"/>
+  <path class="l" d="M180 284 V296"/>
+  <path class="l" d="M350 324 H368"/>
+</svg>

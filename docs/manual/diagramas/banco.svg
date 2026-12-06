@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <style>
+    .e { fill: #eff5ff; stroke: #3b82f6; stroke-width: 1.2; }
+    .p { fill: #ecfbff; stroke: #0ea5c6; stroke-width: 1.2; }
+    .n { fill: #f6f2ff; stroke: #7c3aed; stroke-width: 1.2; }
+    .o { fill: #f6f7fb; stroke: #9aa6c2; stroke-width: 1.1; }
+    .t { fill: #111a33; font-weight: 700; font-size: 10.8px; font-family: JetBrains Mono, Consolas, monospace; }
+    .s { fill: #46516e; font-size: 9.5px; }
+    .l { stroke: #7884a3; stroke-width: 1.1; fill: none; }
+    .h { fill: #0f2a5c; font-weight: 700; font-size: 10px; letter-spacing: .06em; }
+  </style>
+  <!-- Pessoas e pedidos -->
+  <rect class="e" x="20" y="30" width="120" height="40" rx="7"/><text class="t" x="30" y="48">users</text><text class="s" x="30" y="62">quem compra</text>
+  <rect class="e" x="200" y="30" width="130" height="40" rx="7"/><text class="t" x="210" y="48">orders</text><text class="s" x="210" y="62">pedidos (centavos)</text>
+  <rect class="e" x="390" y="30" width="140" height="40" rx="7"/><text class="t" x="400" y="48">order_items</text><text class="s" x="400" y="62">foto do produto na venda</text>
+  <rect class="e" x="580" y="30" width="130" height="40" rx="7"/><text class="t" x="590" y="48">products</text><text class="s" x="590" y="62">catálogo</text>
+  <path class="l" d="M140 50 H200"/><path class="l" d="M330 50 H390"/><path class="l" d="M530 50 H580"/>
+
+  <rect class="e" x="20" y="110" width="120" height="40" rx="7"/><text class="t" x="30" y="128">carts</text><text class="s" x="30" y="142">+ cart_items</text>
+  <rect class="n" x="200" y="110" width="130" height="40" rx="7"/><text class="t" x="210" y="128">plan_activations</text><text class="s" x="210" y="142">prazo de 72 h (novo)</text>
+  <rect class="e" x="390" y="110" width="140" height="40" rx="7"/><text class="t" x="400" y="128">stock_reservations</text><text class="s" x="400" y="142">estoque segurado</text>
+  <rect class="e" x="580" y="110" width="130" height="40" rx="7"/><text class="t" x="590" y="128">categories</text><text class="s" x="590" y="142">grupos da vitrine</text>
+  <path class="l" d="M80 70 V110"/><path class="l" d="M265 70 V110"/><path class="l" d="M460 70 V110"/><path class="l" d="M645 70 V110"/>
+
+  <rect class="e" x="20" y="190" width="120" height="40" rx="7"/><text class="t" x="30" y="208">role_grants</text><text class="s" x="30" y="222">cargos com prazo</text>
+  <rect class="e" x="200" y="190" width="130" height="40" rx="7"/><text class="t" x="210" y="208">tickets · reviews</text><text class="s" x="210" y="222">atendimento e notas</text>
+  <rect class="e" x="390" y="190" width="140" height="40" rx="7"/><text class="t" x="400" y="208">stock_items</text><text class="s" x="400" y="222">chaves (1 por unidade)</text>
+  <rect class="e" x="580" y="190" width="130" height="40" rx="7"/><text class="t" x="590" y="208">product_files</text><text class="s" x="590" y="222">+ product_posts (anúncios)</text>
+  <path class="l" d="M80 150 V190"/><path class="l" d="M265 150 V190"/><path class="l" d="M460 150 V190"/><path class="l" d="M645 150 V190"/>
+
+  <text class="h" x="20" y="262">PAGAMENTOS (MERCADO PAGO)</text>
+  <rect class="p" x="20" y="270" width="170" height="40" rx="7"/><text class="t" x="30" y="288">payment_integrations</text><text class="s" x="30" y="302">conta conectada</text>
+  <rect class="p" x="200" y="270" width="130" height="40" rx="7"/><text class="t" x="210" y="288">payment_events</text><text class="s" x="210" y="302">histórico por pedido</text>
+  <rect class="p" x="20" y="320" width="170" height="40" rx="7"/><text class="t" x="30" y="338">oauth_states</text><text class="s" x="30" y="352">conexão em andamento</text>
+  <rect class="p" x="200" y="320" width="130" height="40" rx="7"/><text class="t" x="210" y="338">webhook_events</text><text class="s" x="210" y="352">avisos recebidos</text>
+
+  <text class="h" x="390" y="262">CONFIGURAÇÃO, REGISTRO E NYX</text>
+  <rect class="o" x="390" y="270" width="140" height="40" rx="7"/><text class="t" x="400" y="288">settings</text><text class="s" x="400" y="302">chave → valor (JSON)</text>
+  <rect class="o" x="540" y="270" width="170" height="40" rx="7"/><text class="t" x="550" y="288">audit_logs</text><text class="s" x="550" y="302">histórico de eventos</text>
+  <rect class="o" x="390" y="320" width="320" height="40" rx="7"/><text class="t" x="400" y="338">mod_actions · server_backups · role_panels</text><text class="s" x="400" y="352">moderação, cópias do servidor e painéis de cargos</text>
+</svg>

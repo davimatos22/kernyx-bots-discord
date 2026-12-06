@@ -1,0 +1,521 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kernyx</title>
+<meta name="description" content="O Kex vende pela sua loja no Discord com PIX e entrega automática após a confirmação. A Nyx protege o servidor. Teste 7 dias grátis.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap">
+<style>
+  /* Layout: coluna de 1120px. O Kex apresenta a metade da loja e a Nyx a da segurança;
+     ao lado de cada texto, mensagens do Discord recriadas com os textos reais do bot.
+     Tema único escuro, de propósito: é a noite da Nyx e o fundo das artes dos personagens. */
+  :root {
+    --night: #070c1b;
+    --surface: #0d1430;
+    --raise: #131c3c;
+    --line: #223058;
+    --ink: #eaf0ff;
+    --soft: #a6b3d3;
+    --faint: #7584aa;
+    --blue: #3b82f6;
+    --cyan: #22d3ee;
+    --glow: rgba(34, 211, 238, 0.18);
+
+    /* Cores do próprio Discord (tema escuro), só dentro das mensagens recriadas. */
+    --dc-bg: #313338;
+    --dc-card: #2b2d31;
+    --dc-code: #1e1f22;
+    --dc-text: #dbdee1;
+    --dc-muted: #949ba4;
+    --dc-store: #5865f2;
+    --dc-green: #248046;
+    --dc-grey: #4e5058;
+    --dc-success: #3ecf8e;
+
+    --display: "Sora", "Segoe UI", system-ui, sans-serif;
+    --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+    --step-0: 1rem;
+    --step-1: 1.125rem;
+    --step-2: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem);
+    --step-3: clamp(1.9rem, 1.3rem + 2.6vw, 3rem);
+    --step-4: clamp(2.4rem, 1.4rem + 4.4vw, 4.4rem);
+
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0;
+    background: var(--night);
+    color: var(--ink);
+    font: 400 var(--step-0)/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: 100%; max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
+  h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.02em; }
+  p { margin: 0; }
+  .ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .ic.solid { fill: currentColor; }
+
+  /* ---------- Topo ---------- */
+  .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--night) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; gap: 24px; padding-block: 14px; }
+  .mark { font-family: var(--display); font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; text-decoration: none; display: inline-flex; flex-direction: column; line-height: 1; }
+  .mark::after { content: ""; height: 3px; width: 58%; margin-top: 5px; border-radius: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+  .nav { display: flex; gap: 22px; margin-left: auto; }
+  .nav a { text-decoration: none; color: var(--soft); font-weight: 500; font-size: 0.95rem; }
+  .nav a:hover { color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; padding: 12px 20px; font: 600 1rem/1 var(--body); text-decoration: none; border: 1px solid transparent; transition: transform 0.15s ease, background 0.15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.main { background: var(--cyan); color: #04121a; }
+  .btn.main:hover { background: #4fe0f5; }
+  .btn.ghost { border-color: var(--line); color: var(--ink); }
+  .btn.ghost:hover { background: var(--raise); }
+  .btn.small { padding: 9px 14px; font-size: 0.92rem; }
+  @media (max-width: 760px) { .nav { display: none; } .top .btn { margin-left: auto; } }
+
+  /* ---------- Abertura ---------- */
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding-block: 64px 40px; }
+  .hero-text { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .eyebrow { font-weight: 600; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); }
+  .hero h1 { font-size: var(--step-4); font-weight: 800; line-height: 1.02; }
+  .hero h1 em { font-style: normal; color: var(--cyan); }
+  .lead { font-size: var(--step-1); color: var(--soft); max-width: 34rem; }
+  .lead b { color: var(--ink); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .proof { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--soft); font-size: 0.92rem; }
+  .proof span { display: inline-flex; align-items: center; gap: 7px; }
+  .proof .ic { color: var(--cyan); }
+
+  .stage { position: relative; min-height: 700px; min-width: 0; }
+  .stage .portrait { position: absolute; right: -10px; top: 0; width: min(430px, 82%); -webkit-mask-image: radial-gradient(ellipse 70% 72% at 55% 42%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 70% 72% at 55% 42%, #000 58%, transparent 100%); }
+  .stage .nyx { position: absolute; left: 0; top: 4%; width: 120px; filter: drop-shadow(0 0 24px var(--glow)); animation: float 6s ease-in-out infinite; }
+  .stage .dc { position: absolute; left: 0; bottom: 0; width: min(320px, 100%); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+  @media (prefers-reduced-motion: reduce) { .stage .nyx { animation: none; } }
+  @media (max-width: 900px) {
+    .hero .wrap { grid-template-columns: 1fr; padding-block: 40px 24px; }
+    .stage { min-height: 0; display: grid; gap: 16px; }
+    .stage .portrait { position: relative; right: auto; width: min(360px, 80%); margin-inline: auto; }
+    .stage .nyx { width: 110px; }
+    .stage .dc { position: relative; width: 100%; max-width: 420px; margin-inline: auto; }
+  }
+
+  /* ---------- Seções ---------- */
+  section.block, section.final { padding-block: 72px; scroll-margin-top: 64px; }
+  .head { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; margin-bottom: 40px; }
+  .head h2 { font-size: var(--step-3); font-weight: 700; line-height: 1.1; }
+  .head p { color: var(--soft); font-size: var(--step-1); }
+
+  /* Como uma venda acontece: três passos de verdade, na ordem. */
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  .step { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .step-label { display: flex; align-items: baseline; gap: 12px; }
+  .step-num { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px var(--cyan); }
+  .step h3 { font-size: var(--step-1); font-weight: 600; line-height: 1.3; }
+  .step-note { color: var(--soft); font-size: 0.95rem; }
+  @media (max-width: 960px) { .steps { grid-template-columns: 1fr; max-width: 480px; } }
+
+  /* Personagens apresentando a sua parte. */
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .duo > * { min-width: 0; }
+  .intro { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 28px; }
+  .intro img { width: 120px; flex: none; }
+  .bubble { position: relative; background: var(--raise); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 14px 18px; font-size: var(--step-1); font-weight: 500; max-width: 24rem; }
+  .bubble small { display: block; color: var(--faint); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; }
+  .bubble.mute { display: inline-flex; align-items: center; justify-content: center; padding: 14px 20px; }
+  .bubble.mute svg { width: 30px; height: 30px; fill: var(--cyan); filter: drop-shadow(0 0 8px var(--cyan)); animation: pulse 2.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.55; } }
+  @media (prefers-reduced-motion: reduce) { .bubble.mute svg { animation: none; } }
+  .part-title { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; }
+  .part-title h2 { font-size: var(--step-3); font-weight: 700; line-height: 1.1; }
+  .feats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; list-style: none; margin: 0; padding: 0; }
+  .feats li { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+  .feats .ic { grid-row: span 2; width: 22px; height: 22px; color: var(--cyan); margin-top: 3px; }
+  .feats b { font-weight: 600; }
+  .feats span { color: var(--soft); font-size: 0.95rem; }
+  .side-note { color: var(--faint); font-size: 0.85rem; margin-top: 10px; }
+  .nyx-part { background: radial-gradient(ellipse 60% 70% at 15% 30%, rgba(34, 211, 238, 0.07), transparent 70%), var(--surface); border-block: 1px solid var(--line); }
+  .nyx-figure { width: 120px; filter: drop-shadow(0 0 18px var(--glow)); }
+  @media (max-width: 900px) { .duo { grid-template-columns: 1fr; gap: 36px; } }
+  @media (max-width: 520px) { .feats { grid-template-columns: 1fr; } .intro img { width: 92px; } }
+
+  /* Preços */
+  .plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; min-width: 0; }
+  .plan.best { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan), 0 20px 50px rgba(34, 211, 238, 0.08); }
+  .plan-top { display: flex; align-items: center; gap: 12px; }
+  .plan-top img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+  .plan-top .pair { display: flex; }
+  .plan-top .pair img + img { margin-left: -14px; border: 2px solid var(--surface); }
+  .plan h3 { font-size: 1.25rem; font-weight: 700; }
+  .plan .who { color: var(--soft); font-size: 0.92rem; }
+  .price { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+  .price strong { font-family: var(--display); font-size: 2.4rem; font-weight: 800; letter-spacing: -0.03em; }
+  .price span { color: var(--soft); }
+  .tag { align-self: flex-start; background: rgba(34, 211, 238, 0.12); color: var(--cyan); border-radius: 999px; padding: 4px 12px; font-size: 0.82rem; font-weight: 600; }
+  .plan ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; flex: 1; }
+  .plan li { display: flex; gap: 10px; color: var(--soft); font-size: 0.95rem; }
+  .plan li .ic { color: var(--dc-success); width: 18px; height: 18px; margin-top: 3px; }
+  .plan .btn { justify-content: center; }
+  .trial { margin-top: 24px; color: var(--soft); text-align: center; }
+  .trial b { color: var(--ink); }
+  @media (max-width: 900px) { .plans { grid-template-columns: 1fr; max-width: 440px; } }
+
+  /* Dúvidas */
+  .faq { max-width: 46rem; display: grid; gap: 10px; }
+  .faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-family: var(--display); color: var(--cyan); font-size: 1.3rem; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details p { color: var(--soft); margin-top: 10px; max-width: 40rem; }
+
+  /* Chamada final */
+  .final .wrap { display: flex; align-items: center; gap: 28px; padding-block: 56px; }
+  .final img { width: 150px; flex: none; }
+  .final h2 { font-size: var(--step-2); font-weight: 700; }
+  .final p { color: var(--soft); margin-block: 8px 18px; }
+  @media (max-width: 640px) { .final .wrap { flex-direction: column; text-align: center; } .final .actions { justify-content: center; } }
+  footer { border-top: 1px solid var(--line); color: var(--faint); font-size: 0.9rem; }
+  footer a, .faq details p a { color: var(--soft); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 28px; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+  /* ---------- Mensagens do Discord recriadas ---------- */
+  .dc { background: var(--dc-bg); color: var(--dc-text); border-radius: 12px; padding: 14px 16px 16px; font-size: 0.92rem; line-height: 1.45; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0 12px; }
+  .dc > img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+  .dc-name { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #fff; }
+  .dc-app { background: var(--dc-store); color: #fff; font-size: 0.62rem; font-weight: 700; border-radius: 4px; padding: 1px 5px; letter-spacing: 0.02em; }
+  .dc-time { color: var(--dc-muted); font-weight: 400; font-size: 0.75rem; }
+  .dc-card { margin-top: 6px; background: var(--dc-card); border-left: 4px solid var(--dc-store); border-radius: 8px; padding: 12px 14px; display: grid; gap: 10px; }
+  .dc-card.green { border-left-color: var(--dc-success); }
+  .dc-card h4 { margin: 0; font-size: 1.05rem; color: #fff; display: flex; align-items: center; gap: 7px; }
+  .dc-card .ic { color: var(--dc-store); }
+  .dc-card.green h4 .ic { color: var(--dc-success); }
+  .dc-row { display: flex; align-items: flex-start; gap: 10px; }
+  .dc-row > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+  .dc-row > img { width: 64px; height: 64px; border-radius: 6px; flex: none; }
+  .dc-line { display: flex; align-items: center; gap: 8px; }
+  .dc-sub { color: var(--dc-muted); font-size: 0.75rem; }
+  .dc-hr { height: 1px; background: #3f4147; }
+  .dc-code { background: var(--dc-code); border: 1px solid #1a1b1e; border-radius: 4px; padding: 7px 9px; font-family: var(--mono); font-size: 0.8rem; color: var(--dc-text); overflow-wrap: anywhere; }
+  .dc-media { border-radius: 8px; overflow: hidden; }
+  .dc-qr { width: 132px; background: #fff; border-radius: 6px; padding: 6px; }
+  .dc-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dc-btn { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 12px; font-size: 0.85rem; font-weight: 500; color: #fff; background: var(--dc-grey); }
+  .dc-btn .ic { color: inherit; }
+  .dc-btn.go { background: var(--dc-green); }
+  .dc-btn.pri { background: var(--dc-store); }
+  .dc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-variant-numeric: tabular-nums; }
+  .dc-stats div { background: var(--dc-code); border-radius: 6px; padding: 8px 10px; }
+  .dc-stats b { display: block; color: #fff; font-size: 1.02rem; }
+  .dc-bars { display: flex; align-items: flex-end; gap: 6px; height: 54px; }
+  .dc-bars i { flex: 1; border-radius: 3px 3px 0 0; background: var(--dc-store); opacity: 0.85; }
+  .dc-bars i:last-child { background: var(--dc-success); opacity: 1; }
+  .example { color: var(--faint); font-size: 0.8rem; margin-top: 8px; }
+  /* Prints reais do Discord (só as mensagens dos bots, nomes de pessoas escondidos). */
+  .shot { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .shots { display: grid; gap: 16px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.7 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L22 7H5.1"/></symbol>
+  <symbol id="i-pix" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12Z"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12Z"/></symbol>
+  <symbol id="i-buy" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></symbol>
+  <symbol id="i-stock" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-price" viewBox="0 0 24 24"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17V9"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 11v2"/><path d="M13 17v2"/></symbol>
+  <symbol id="i-coupon" viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v3a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-3a3 3 0 0 1 0-6V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="m9 15 6-6"/><path d="M9 9h.01"/><path d="M15 15h.01"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1Z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.8 9.8 0 0 0-6.7 2.7L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.8 9.8 0 0 0 6.7-2.7L21 16"/><path d="M16 16h5v5"/></symbol>
+  <symbol id="i-orders" viewBox="0 0 24 24"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-fire" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5Z"/></symbol>
+  <symbol id="i-support" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#inicio" aria-label="Kernyx, início">kernyx</a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#kex">Loja</a>
+      <a href="#nyx">Segurança</a>
+      <a href="#precos">Preços</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn main small" href="#precos">Testar grátis</a>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <span class="eyebrow">Bot de vendas e segurança para Discord</span>
+        <h1>Sua loja no Discord <em>vendendo sozinha.</em></h1>
+        <p class="lead">O <b>Kex</b> atende o cliente, cobra no PIX e entrega o produto sozinho assim que o pagamento é confirmado. A <b>Nyx</b> confere quem entra e segura spam e golpe. Você só acompanha as vendas.</p>
+        <div class="actions">
+          <a class="btn main" data-convite href="#precos">Testar 7 dias grátis</a>
+          <a class="btn ghost" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <div class="proof">
+          <span><svg class="ic"><use href="#i-pix"/></svg>PIX direto na sua conta</span>
+          <span><svg class="ic"><use href="#i-price"/></svg>Sem taxa por venda</span>
+          <span><svg class="ic"><use href="#i-clock"/></svg>Ligado 24 horas</span>
+        </div>
+      </div>
+
+      <div class="stage" aria-label="O Kex e a Nyx, com uma mensagem de pagamento confirmado">
+        <img class="portrait" src="img/kex-retrato.png" alt="Kex, o personagem que cuida das vendas: garoto de cabelo azul com fone no pescoço" width="640" height="700">
+        <img class="nyx" src="img/nyx-luz.png" alt="Nyx, o espírito de luz que protege o servidor" width="380" height="510">
+        <div class="dc">
+          <img src="img/avatar-kex.png" alt="" width="96" height="96">
+          <div>
+            <div class="dc-name">Kex <span class="dc-app">APP</span> <span class="dc-time">Hoje às 14:32</span></div>
+            <div class="dc-card green">
+              <div class="dc-row">
+                <div>
+                  <h4><svg class="ic"><use href="#i-check"/></svg>Pagamento confirmado</h4>
+                  <p>Recebemos seu PIX de <b>R$ 19,90</b>. Valeu pela compra!</p>
+                </div>
+                <img src="img/kex-comemorando.png" alt="Kex comemorando" width="256" height="256">
+              </div>
+              <div class="dc-hr"></div>
+              <p><b>1x Plano VIP 30 dias</b></p>
+              <div class="dc-code">VIP-7F3K-92QX-L1MD</div>
+              <p class="dc-sub">Guarda essas informações e não passa pra ninguém.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="como-funciona">
+    <div class="wrap">
+      <div class="head">
+        <h2>Como uma venda acontece</h2>
+        <p>Do clique até a entrega, tudo dentro do Discord. O cliente não precisa sair do servidor nem criar conta em site nenhum.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-label"><span class="step-num">1</span><h3>O cliente vê o produto e clica em Comprar agora</h3></div>
+          <img class="shot" src="img/prints/anuncio-plano.png" alt="Anúncio de um produto no Discord, feito pelo Kex, com os botões Comprar agora e Adicionar ao carrinho" width="675" height="683" loading="lazy">
+          <p class="step-note">O anúncio fica no canal que você escolher. Quem clica ganha um canal de compra só dele.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span class="step-num">2</span><h3>Paga no PIX pelo QR code</h3></div>
+          <img class="shot" src="img/prints/pix.png" alt="Pedido do Kex com o QR code do PIX e os botões Já paguei e Copia e cola (QR de exemplo)" width="670" height="1064" loading="lazy">
+          <p class="step-note">O QR code já sai com o valor certo e o dinheiro cai na <b>sua</b> chave PIX.</p>
+        </div>
+
+        <div class="step">
+          <div class="step-label"><span class="step-num">3</span><h3>Você confirma e o produto chega na hora</h3></div>
+          <img class="shot" src="img/prints/compra-confirmada.png" alt="Mensagens do Kex depois do pagamento: pagamento confirmado e entrega do pedido" width="600" height="657" loading="lazy">
+          <p class="step-note">Você vê o PIX no app do banco e aperta <b>Confirmar</b>. A entrega vai no mesmo segundo, no privado do cliente.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="kex">
+    <div class="wrap duo">
+      <div>
+        <div class="part-title"><span class="eyebrow">A loja</span><h2>O Kex cuida das vendas</h2></div>
+        <div class="intro">
+          <img src="img/kex-joinha.png" alt="Kex fazendo joinha" width="256" height="256">
+          <p class="bubble"><small>Kex</small>Oi, eu sou o Kex. Eu cuido da sua loja inteira, de dia e de noite.</p>
+        </div>
+        <ul class="feats">
+          <li><svg class="ic"><use href="#i-cart"/></svg><b>Um canal pra cada cliente</b><span>Cada comprador ganha um canal só dele e da equipe. Ele some sozinho depois da entrega.</span></li>
+          <li><svg class="ic"><use href="#i-pix"/></svg><b>PIX direto na sua conta</b><span>Sem intermediário e sem taxa por venda. Você recebe na hora, na sua chave.</span></li>
+          <li><svg class="ic"><use href="#i-send"/></svg><b>Entrega automática</b><span>Chave, link, texto, arquivo ou cargo, enviados no privado do cliente.</span></li>
+          <li><svg class="ic"><use href="#i-coupon"/></svg><b>Cupons de desconto</b><span>Em porcentagem ou valor fixo, com limite de uso e data pra acabar.</span></li>
+          <li><svg class="ic solid"><use href="#i-star"/></svg><b>Avaliações</b><span>Depois da entrega o cliente dá nota, e a média aparece na loja.</span></li>
+          <li><svg class="ic"><use href="#i-ticket"/></svg><b>Suporte por ticket</b><span>O cliente abre um ticket e a conversa fica salva pra equipe.</span></li>
+          <li><svg class="ic"><use href="#i-user"/></svg><b>Cargo VIP por mês</b><span>Vende cargo com prazo: o Kex dá, lembra antes de vencer e tira sozinho se não renovar.</span></li>
+          <li><svg class="ic"><use href="#i-fire"/></svg><b>Promoções e sorteios</b><span>Preço especial por algumas horas e sorteios com botão de participar.</span></li>
+        </ul>
+      </div>
+      <div>
+        <img class="shot" src="img/prints/painel.png" alt="Painel de vendas do Kex: faturamento, gráfico por dia e pendências da equipe" width="680" height="771" loading="lazy">
+        <p class="example">O comando /painel mostra as vendas, o gráfico por dia e o que a equipe precisa resolver. Só a equipe vê.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block nyx-part" id="nyx">
+    <div class="wrap duo">
+      <div>
+        <div class="part-title"><span class="eyebrow">A segurança</span><h2>A Nyx protege o servidor</h2></div>
+        <div class="intro">
+          <img class="nyx-figure" src="img/nyx-luz.png" alt="Nyx, o espírito de luz" width="380" height="510">
+          <p class="bubble mute" role="img" aria-label="A Nyx não fala, só brilha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7.25v9.5L12 21.5l-8.2-4.75v-9.5Z"/></svg></p>
+        </div>
+        <p class="lead" style="margin-bottom:28px">A Nyx não fala. Mas ninguém entra no seu servidor sem passar por ela.</p>
+        <ul class="feats">
+          <li><svg class="ic"><use href="#i-lock"/></svg><b>Verificação com código</b><span>Quem chega digita o código de uma imagem e só depois vê os canais.</span></li>
+          <li><svg class="ic"><use href="#i-user"/></svg><b>Contas novas ficam de fora</b><span>Contas do Discord criadas há poucos dias não entram. Você escolhe quantos dias.</span></li>
+          <li><svg class="ic"><use href="#i-hand"/></svg><b>Boas-vindas com imagem</b><span>Recebe quem chega com uma arte com a foto da pessoa e avisa no chat quando ela se verifica.</span></li>
+          <li><svg class="ic"><use href="#i-shield"/></svg><b>Anti-spam e anti-golpe</b><span>Apaga flood, convite de outros servidores e site falso de "Nitro grátis". Parceiros podem ter links liberados.</span></li>
+          <li><svg class="ic"><use href="#i-ticket"/></svg><b>Moderação com histórico</b><span>Avisos, castigo, expulsão e banimento, tudo anotado. Com 3 avisos, o castigo vem sozinho.</span></li>
+          <li><svg class="ic"><use href="#i-orders"/></svg><b>Registro do servidor</b><span>Mensagens apagadas e editadas, entradas, saídas e cargos, num canal só da equipe.</span></li>
+          <li><svg class="ic"><use href="#i-refresh"/></svg><b>Proteção contra ataque</b><span>Se alguém começa a apagar canais ou banir geral, ela tira o poder dele e ajuda a recriar o que sumiu.</span></li>
+          <li><svg class="ic"><use href="#i-clock"/></svg><b>Tranca sozinha numa invasão</b><span>Se muita gente tenta entrar de uma vez, ela fecha a porta por 10 minutos e avisa a equipe.</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="shots">
+          <img class="shot" src="img/prints/verificacao.png" alt="Painel de verificação da Nyx com o botão Verificar-me" width="665" height="460" loading="lazy">
+          <img class="shot" src="img/prints/boas-vindas.png" alt="Boas-vindas da Nyx com a imagem de quem chegou" width="665" height="356" loading="lazy">
+        </div>
+        <p class="example">É isso que aparece pra quem entra no servidor. O nome de quem chegou foi escondido.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="precos">
+    <div class="wrap">
+      <div class="head">
+        <h2>Preços</h2>
+        <p>Mensalidade fixa. As vendas são 100% suas, sem taxa em cima de cada PIX.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <div class="plan-top"><img src="img/avatar-kex.png" alt="" width="96" height="96"><div><h3>Kex</h3><p class="who">A loja</p></div></div>
+          <div class="price"><strong>R$ 29,90</strong><span>/mês</span></div>
+          <ul>
+            <li><svg class="ic"><use href="#i-check"/></svg>Loja com produtos, anúncios e carrinho</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>PIX com QR code na sua chave</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Entrega automática</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Cupons, avaliações e tickets</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Cargo VIP por mês, promoções e sorteios</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Painel de vendas</li>
+          </ul>
+          <a class="btn ghost" data-convite href="#entrar">Testar o Kex</a>
+        </article>
+        <article class="plan best">
+          <div class="plan-top"><span class="pair"><img src="img/avatar-kex.png" alt="" width="96" height="96"><img src="img/avatar-nyx.png" alt="" width="96" height="96"></span><div><h3>Kex + Nyx</h3><p class="who">A loja e a segurança</p></div></div>
+          <div class="price"><strong>R$ 39,90</strong><span>/mês</span></div>
+          <span class="tag">Você economiza R$ 9,90 por mês</span>
+          <ul>
+            <li><svg class="ic"><use href="#i-check"/></svg>Tudo do Kex</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Tudo da Nyx</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Dois bots, cada um com seus comandos</li>
+          </ul>
+          <a class="btn main" data-convite href="#entrar">Testar os dois</a>
+        </article>
+        <article class="plan">
+          <div class="plan-top"><img src="img/avatar-nyx.png" alt="" width="96" height="96"><div><h3>Nyx</h3><p class="who">A segurança</p></div></div>
+          <div class="price"><strong>R$ 19,90</strong><span>/mês</span></div>
+          <ul>
+            <li><svg class="ic"><use href="#i-check"/></svg>Verificação com código em imagem</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Boas-vindas com imagem</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Anti-spam, anti-golpe e moderação</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Registro do servidor</li>
+            <li><svg class="ic"><use href="#i-check"/></svg>Proteção contra ataques</li>
+          </ul>
+          <a class="btn ghost" data-convite href="#entrar">Testar a Nyx</a>
+        </article>
+      </div>
+      <p class="trial"><b>7 dias grátis em qualquer plano.</b> Você testa no seu servidor e só paga se gostar.</p>
+    </div>
+  </section>
+
+  <section class="block" id="duvidas">
+    <div class="wrap">
+      <div class="head"><h2>Dúvidas</h2></div>
+      <div class="faq">
+        <details>
+          <summary>Preciso deixar meu computador ligado?</summary>
+          <p>Não. O Kex e a Nyx ficam ligados num servidor nosso, 24 horas por dia. Você não instala nada.</p>
+        </details>
+        <details>
+          <summary>Pra onde vai o dinheiro das vendas?</summary>
+          <p>Direto pra sua chave PIX. A gente não passa a mão no dinheiro e não cobra nada por venda, só a mensalidade.</p>
+        </details>
+        <details>
+          <summary>Como o bot sabe que o cliente pagou?</summary>
+          <p>O cliente clica em "Já paguei" e pode mandar o comprovante. Você recebe o aviso, confere o PIX no app do banco e aperta Confirmar. Na hora, o Kex entrega o produto. Se o cliente não pagar, o pedido expira sozinho e o produto volta pro estoque.</p>
+        </details>
+        <details>
+          <summary>Posso contratar só a segurança?</summary>
+          <p>Pode. A Nyx funciona sozinha, mesmo em servidor que não vende nada.</p>
+        </details>
+        <details>
+          <summary>O que eu posso vender?</summary>
+          <p>Produtos digitais que as regras do Discord permitem: cargos VIP, assinaturas, cursos, arquivos, chaves de acesso. Venda de contas, Nitro revendido ou cheats pode fazer o Discord banir o bot.</p>
+        </details>
+        <details>
+          <summary>Dá pra vender cargo VIP por mês?</summary>
+          <p>Dá. Você escolhe o cargo e quantos dias ele vale. Quem paga ganha o cargo assim que o pagamento é confirmado, recebe um lembrete 3 dias antes de vencer com o botão de renovar e, se não renovar, o Kex tira o cargo sozinho.</p>
+        </details>
+        <details>
+          <summary>Como funciona o teste grátis?</summary>
+          <p>A gente coloca o bot no seu servidor e você usa tudo por 7 dias. Se gostar, paga a primeira mensalidade. Se não, é só avisar.</p>
+        </details>
+        <details>
+          <summary>Quanto tempo leva para o bot ficar pronto?</summary>
+          <p>Até 72 horas corridas depois da confirmação do pagamento, e quase sempre bem antes. Você acompanha cada etapa em Meus pedidos. Se passar do prazo, você pode esperar ou cancelar com todo o dinheiro de volta.</p>
+        </details>
+        <details>
+          <summary>Posso cancelar quando quiser?</summary>
+          <p>Pode. É mês a mês, sem fidelidade. Os detalhes estão nos <a href="termos.html">termos de uso</a>.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final" id="entrar">
+    <div class="wrap">
+      <img src="img/kex-piscando.png" alt="Kex piscando" width="256" height="256">
+      <div>
+        <h2>Bora colocar sua loja pra vender?</h2>
+        <p>Entra no servidor do Kernyx, fala com a gente e começa seus 7 dias grátis.</p>
+        <div class="actions"><a class="btn main" data-convite href="#entrar"><svg class="ic"><use href="#i-support"/></svg>Entrar no servidor do Kernyx</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Kex + Nyx = kernyx</span>
+    <span class="foot-links"><a href="guia.html">Guia do lojista</a><a href="termos.html">Termos de uso e privacidade</a></span>
+  </div>
+</footer>
+
+<script>
+  document.documentElement.lang = "pt-BR";
+
+  // Link do servidor do Kernyx: todos os botões de contratar levam pra ele.
+  const CONVITE = "https://discord.gg/qVUznn8JqM";
+  if (CONVITE) {
+    for (const link of document.querySelectorAll("[data-convite]")) {
+      link.href = CONVITE;
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+  }
+</script>

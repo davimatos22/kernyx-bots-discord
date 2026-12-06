@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 250" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46516e"/></marker>
+  </defs>
+  <style>
+    .b { fill: #eff5ff; stroke: #3b82f6; stroke-width: 1.3; }
+    .c { fill: #ecfbff; stroke: #0ea5c6; stroke-width: 1.3; }
+    .ok { fill: #effaf3; stroke: #15803d; stroke-width: 1.3; }
+    .w { fill: #fff8eb; stroke: #b7791f; stroke-width: 1.3; }
+    .x { fill: #fff3ee; stroke: #c2410c; stroke-width: 1.3; }
+    .t { fill: #111a33; font-weight: 700; font-size: 11.5px; }
+    .s { fill: #46516e; font-size: 10px; }
+    .l { stroke: #46516e; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+  </style>
+  <rect class="b" x="10" y="20" width="160" height="78" rx="10"/>
+  <text class="t" x="22" y="42">Compra do plano</text>
+  <text class="s" x="22" y="60">loja oficial do Kernyx</text>
+  <text class="s" x="22" y="74">cargo Cliente Kex / Nyx /</text>
+  <text class="s" x="22" y="88">Kex + Nyx por 30 dias</text>
+  <rect class="b" x="10" y="118" width="160" height="58" rx="10"/>
+  <text class="t" x="22" y="140">Teste grátis</text>
+  <text class="s" x="22" y="158">npm run cliente -- licenca</text>
+  <rect class="c" x="230" y="52" width="180" height="92" rx="10"/>
+  <text class="t" x="242" y="74">Central (a cada 5 min)</text>
+  <text class="s" x="242" y="92">junta cargos e teste do dono</text>
+  <text class="s" x="242" y="106">de cada cliente e grava em</text>
+  <text class="s" x="242" y="120">settings.licenses no banco</text>
+  <text class="s" x="242" y="134">daquele cliente</text>
+  <path class="l" d="M170 59 H200 V98 H228"/>
+  <path class="l" d="M170 147 H200 V98"/>
+  <text class="t" x="470" y="30">Bot do cliente lê e decide</text>
+  <rect class="ok" x="470" y="42" width="240" height="42" rx="9"/>
+  <text class="t" x="482" y="60">Em dia</text>
+  <text class="s" x="482" y="75">tudo funciona · lembrete 3 dias antes</text>
+  <rect class="w" x="470" y="94" width="240" height="42" rx="9"/>
+  <text class="t" x="482" y="112">Tolerância (3 dias)</text>
+  <text class="s" x="482" y="127">tudo funciona · a equipe é avisada</text>
+  <rect class="x" x="470" y="146" width="240" height="56" rx="9"/>
+  <text class="t" x="482" y="164">Vencida</text>
+  <text class="s" x="482" y="179">Kex: sem pedidos novos (os já feitos seguem)</text>
+  <text class="s" x="482" y="193">Nyx: só a verificação continua</text>
+  <path class="l" d="M410 98 H440 V63 H468"/>
+  <path class="l" d="M440 98 V115 H468"/>
+  <path class="l" d="M440 115 V174 H468"/>
+  <text class="s" x="10" y="236">Renovar soma 30 dias e volta tudo em poucos minutos. Nada é apagado no vencimento.</text>
+</svg>

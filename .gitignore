@@ -1,0 +1,38 @@
+# Dependências e arquivos gerados
+node_modules/
+dist/
+src/generated/
+coverage/
+
+# SEGREDOS — nunca envie para o Git
+.env
+.env.*
+!.env.example
+
+# Arquivos locais
+storage/
+logs/
+*.log
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Backups do banco
+*.dump
+
+# Clientes (modo vários clientes): têm tokens e senhas
+clients/
+
+# Configuração local do Claude Code (prévia do site)
+.claude/
+
+# Manual: o HTML é gerado junto com o PDF (npm run manual)
+docs/manual/Kernyx-Manual.html
+
+# Cópia do site pronta para enviar ao Cloudflare Pages (gerada a partir de site/)
+site-publicar/
+kernyx-site.zip
+
+# Área de trabalho dos planos (superpowers)
+.superpowers/

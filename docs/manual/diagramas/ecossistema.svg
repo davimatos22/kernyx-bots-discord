@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="Figtree, Segoe UI, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#46516e"/></marker>
+  </defs>
+  <style>
+    .box { fill: #eff5ff; stroke: #3b82f6; stroke-width: 1.4; }
+    .boxc { fill: #ecfbff; stroke: #0ea5c6; stroke-width: 1.4; }
+    .boxg { fill: #f6f7fb; stroke: #9aa6c2; stroke-width: 1.2; }
+    .group { fill: none; stroke: #b9c8e8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+    .t { fill: #111a33; font-weight: 700; font-size: 12px; }
+    .s { fill: #46516e; font-size: 10.5px; }
+    .g { fill: #0f2a5c; font-weight: 700; font-size: 11px; letter-spacing: .06em; }
+    .l { stroke: #46516e; stroke-width: 1.3; fill: none; marker-end: url(#a); }
+    .lb { fill: #46516e; font-size: 10px; }
+  </style>
+  <rect class="group" x="10" y="10" width="330" height="250" rx="12"/>
+  <text class="g" x="24" y="32">CENTRAL DO KERNYX</text>
+  <rect class="box" x="26" y="46" width="140" height="70" rx="9"/>
+  <text class="t" x="40" y="70">Kex da central</text>
+  <text class="s" x="40" y="88">Loja oficial (planos)</text>
+  <text class="s" x="40" y="103">Licenças · monitor</text>
+  <rect class="boxc" x="186" y="46" width="140" height="70" rx="9"/>
+  <text class="t" x="200" y="70">Nyx da central</text>
+  <text class="s" x="200" y="88">Segurança do servidor</text>
+  <text class="s" x="200" y="103">do Kernyx</text>
+  <rect class="boxg" x="26" y="140" width="300" height="56" rx="9"/>
+  <text class="t" x="40" y="163">Site do Kernyx (src/web)</text>
+  <text class="s" x="40" y="181">Conectar Mercado Pago · receber avisos (opcional)</text>
+  <text class="s" x="26" y="226">PM2 mantém cada processo ligado e reinicia se cair.</text>
+  <text class="s" x="26" y="242">Tudo roda na mesma hospedagem.</text>
+
+  <rect class="group" x="380" y="10" width="330" height="250" rx="12"/>
+  <text class="g" x="394" y="32">CLIENTES DO KERNYX</text>
+  <rect class="box" x="396" y="46" width="140" height="70" rx="9"/>
+  <text class="t" x="410" y="70">Kex do cliente</text>
+  <text class="s" x="410" y="88">Nome e foto da loja</text>
+  <text class="s" x="410" y="103">TENANT_ID = id</text>
+  <rect class="boxc" x="556" y="46" width="140" height="70" rx="9"/>
+  <text class="t" x="570" y="70">Nyx do cliente</text>
+  <text class="s" x="570" y="88">Opcional (plano)</text>
+  <text class="s" x="570" y="103">mesmo banco do Kex</text>
+  <rect class="boxg" x="396" y="140" width="300" height="56" rx="9"/>
+  <text class="t" x="410" y="163">Mais clientes…</text>
+  <text class="s" x="410" y="181">Um par de bots por cliente (clients/&lt;id&gt;/.env)</text>
+
+  <rect class="boxg" x="150" y="300" width="420" height="58" rx="10"/>
+  <text class="t" x="166" y="324">PostgreSQL</text>
+  <text class="s" x="166" y="342">schema public (Kernyx) · cliente_&lt;id&gt; (um por cliente) · mesmas tabelas</text>
+
+  <path class="l" d="M176 260 L260 298"/>
+  <path class="l" d="M546 260 L460 298"/>
+  <text class="lb" x="120" y="285">dados próprios</text>
+  <text class="lb" x="520" y="285">dados próprios</text>
+  <path class="l" d="M96 116 L96 129 L466 129 L466 119"/>
+  <text class="lb" x="132" y="125">lê os cargos dos planos e grava a licença (a cada 5 min)</text>
+
+  <rect class="boxc" x="26" y="372" width="200" height="40" rx="9"/>
+  <text class="t" x="40" y="397">Discord (servidores)</text>
+  <rect class="boxc" x="494" y="372" width="200" height="40" rx="9"/>
+  <text class="t" x="508" y="397">Mercado Pago (opcional)</text>
+</svg>

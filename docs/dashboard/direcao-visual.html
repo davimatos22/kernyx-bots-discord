@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direção visual · Painel Kernyx</title>
+<!--
+  REFERÊNCIA DE DIREÇÃO VISUAL (não é para copiar pixel a pixel).
+  Mostra o tom: menos "cartão em tudo", menos cor, nada de emoji, hierarquia pela tipografia,
+  linhas finas no lugar de caixas, cor só onde significa algo. Abre direto do disco (sem servidor).
+  Observação técnica: no painel de verdade o CSP é style-src 'self', então NADA de style="" inline;
+  por isso o gráfico usa atributos do SVG (height/y) e os rótulos ficam em HTML, fora do SVG.
+-->
+<style>
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/Inter_500Medium.ttf") format("truetype"); font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("../../assets/fonts/Inter_600SemiBold.ttf") format("truetype"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Sora"; src: url("../../assets/fonts/Sora_700Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* Base: o azul-noite da marca, mais escuro e menos saturado. */
+  --bg: #080b13;
+  --side: #0a0e18;
+  --panel: #0d121e;
+  --raise: #121828;
+  --line: rgba(148, 163, 184, 0.11);
+  --line-2: rgba(148, 163, 184, 0.19);
+  --text: #e6eaf2;
+  --muted: #98a2b6;
+  --faint: #7a849b; /* contraste ≥ 4,5:1 em todos os fundos */
+  /* Ciano da marca: só em ação principal, item ativo, foco e no dado mais recente do gráfico. */
+  --accent: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.10);
+  --bar: #2a3a57;
+  --ok: #3ecf8e;
+  --warn: #e8a93b;
+  --bad: #f27b7b;
+  --r-lg: 12px;
+  --r: 8px;
+  --r-sm: 6px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 14px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.num { font-variant-numeric: tabular-nums; }
+svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Estrutura: barra lateral + conteúdo ---------- */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; background: linear-gradient(90deg, var(--side) 0 239px, var(--line) 239px 240px, transparent 240px); }
+.side { background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; padding: 16px 12px; }
+.wordmark { font: 700 17px/1 "Sora", "Inter", sans-serif; letter-spacing: -0.03em; padding: 6px 8px 18px; color: var(--text); }
+.wordmark span { color: var(--accent); }
+.store { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 18px; }
+.store:hover { border-color: var(--line-2); }
+.store-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--raise); border: 1px solid var(--line-2); display: grid; place-items: center; font-weight: 600; font-size: 12px; color: var(--muted); }
+.store-name { font-weight: 600; font-size: 13px; line-height: 1.2; }
+.store-role { color: var(--faint); font-size: 12px; }
+.store .i { margin-left: auto; color: var(--faint); }
+
+.nav-group { margin: 0 0 16px; }
+.nav-label { color: var(--faint); font-size: 11.5px; font-weight: 500; padding: 0 8px 6px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm); color: var(--muted); font-weight: 500; position: relative; }
+.nav a:hover { color: var(--text); background: rgba(148, 163, 184, 0.06); }
+.nav a.on { color: var(--text); background: rgba(148, 163, 184, 0.08); }
+.nav a.on::before { content: ""; position: absolute; left: -12px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+.nav a.on .i { color: var(--accent); }
+.nav .count { margin-left: auto; font-size: 11.5px; color: var(--warn); font-weight: 600; }
+
+.side-foot { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.plan { font-size: 12px; color: var(--faint); padding: 0 8px; }
+.plan b { color: var(--muted); font-weight: 500; }
+.me { display: flex; align-items: center; gap: 10px; padding: 4px 8px; }
+.avatar { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, #1d2a44, #2a3a57); display: grid; place-items: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+.me-name { font-weight: 500; font-size: 13px; }
+.me a { margin-left: auto; color: var(--faint); font-size: 12px; }
+.me a:hover { color: var(--text); }
+
+.main { min-width: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 28px 32px 56px; }
+
+/* ---------- Cabeçalho da página ---------- */
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.eyebrow { color: var(--faint); font-size: 12.5px; margin: 0 0 4px; }
+h1 { font-size: 24px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+.head-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.bots { display: flex; gap: 14px; color: var(--muted); font-size: 12.5px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--faint); }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.12); }
+.dot.bad { background: var(--bad); }
+.dot.warn { background: var(--warn); }
+.dot.info { background: var(--accent); }
+
+.seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r); padding: 2px; background: var(--panel); }
+.seg a { padding: 5px 12px; border-radius: 6px; color: var(--muted); font-weight: 500; font-size: 13px; }
+.seg a:hover { color: var(--text); }
+.seg a.on { background: var(--raise); color: var(--text); box-shadow: 0 0 0 1px var(--line-2) inset; }
+
+/* ---------- Aviso discreto ---------- */
+.banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid rgba(232, 169, 59, 0.28); background: rgba(232, 169, 59, 0.06); border-radius: var(--r); color: #e9cf9f; font-size: 13px; margin-bottom: 20px; }
+.banner .i { color: var(--warn); }
+.banner a { margin-left: auto; color: var(--text); font-weight: 600; white-space: nowrap; }
+.banner a:hover { text-decoration: underline; }
+
+/* ---------- Números (uma faixa com divisórias, não cinco caixas) ---------- */
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 20px; }
+.kpi { background: var(--panel); padding: 16px 18px; min-width: 0; }
+.kpi-label { color: var(--muted); font-size: 12.5px; }
+.kpi-value { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; margin: 4px 0 2px; }
+.kpi-sub { color: var(--faint); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.up { color: var(--ok); font-weight: 600; }
+.down { color: var(--bad); font-weight: 600; }
+
+/* ---------- Painéis ---------- */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 20px; min-width: 0; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 18px 0; }
+.panel-title { font-size: 14px; font-weight: 600; margin: 0; }
+.panel-meta { color: var(--faint); font-size: 12.5px; }
+.panel-meta a { color: var(--muted); }
+.panel-meta a:hover { color: var(--text); }
+.panel-body { padding: 14px 18px 18px; }
+.panel-body.flush { padding: 10px 0 6px; }
+.sprite { position: absolute; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 20px; }
+.cols > .panel { margin-bottom: 0; }
+.stack { display: grid; gap: 20px; align-content: start; }
+.stack > .panel { margin-bottom: 0; }
+.cols + .cols, .cols + .panel { margin-top: 20px; }
+
+/* ---------- Gráfico: barras no SVG (atributos), rótulos em HTML ---------- */
+.chart-top { display: flex; align-items: baseline; gap: 10px; }
+.chart-total { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.chart { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); margin-top: 14px; }
+.y { position: relative; height: 220px; color: var(--faint); font-size: 11px; white-space: nowrap; }
+.y span { position: absolute; right: 10px; transform: translateY(-50%); }
+.y span:nth-child(1) { top: 0; }
+.y span:nth-child(2) { top: 50%; }
+.y span:nth-child(3) { top: 100%; }
+.plot { position: relative; height: 220px; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.plot .grid line { stroke: var(--line); }
+.plot rect { fill: var(--bar); }
+.plot rect.zero { fill: rgba(148, 163, 184, 0.10); }
+.plot rect.last { fill: var(--accent); }
+.plot rect:hover { fill: #3b5277; }
+.x { grid-column: 2; display: flex; justify-content: space-between; color: var(--faint); font-size: 11px; margin-top: 8px; }
+
+/* ---------- Pendências (lista, não cartões amarelos) ---------- */
+.todo { list-style: none; margin: 0; padding: 4px 0; }
+.todo a { display: flex; align-items: center; gap: 12px; padding: 11px 18px; color: var(--muted); }
+.todo li + li a { border-top: 1px solid var(--line); }
+.todo a:hover { background: rgba(148, 163, 184, 0.04); color: var(--text); }
+.todo .n { margin-left: auto; font-weight: 600; color: var(--text); min-width: 2ch; text-align: right; }
+.todo .zero .n, .todo .zero { color: var(--faint); }
+.todo .i.chev { color: var(--faint); }
+
+/* ---------- Tabelas ---------- */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; font-size: 12.5px; color: var(--faint); padding: 0 18px 8px; white-space: nowrap; }
+td { padding: 10px 18px; border-top: 1px solid var(--line); vertical-align: middle; }
+tbody tr:hover td { background: rgba(148, 163, 184, 0.035); }
+th.r, td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rank { color: var(--faint); width: 1%; padding-right: 0; font-variant-numeric: tabular-nums; }
+.share { display: block; height: 3px; border-radius: 2px; background: rgba(148, 163, 184, 0.12); margin-top: 6px; overflow: hidden; }
+.share i { display: block; height: 100%; background: #3b5277; }
+.who { display: flex; align-items: center; gap: 10px; }
+.who .avatar { width: 24px; height: 24px; font-size: 10.5px; }
+.code { font: 500 12.5px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--text); white-space: nowrap; }
+.when { color: var(--muted); white-space: nowrap; }
+.status { white-space: nowrap; color: var(--muted); }
+.low { color: var(--warn); font-weight: 600; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--r); font: 600 13px/1 "Inter", sans-serif; border: 1px solid var(--line-2); background: var(--raise); color: var(--text); cursor: pointer; }
+.btn:hover { border-color: rgba(148, 163, 184, 0.32); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #04121a; }
+.btn-primary:hover { filter: brightness(1.06); }
+.ghost { background: transparent; }
+
+a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+
+/* ---------- Celular ---------- */
+.topbar { display: none; }
+@media (max-width: 960px) {
+  .app { grid-template-columns: 1fr; background: none; }
+  .side { display: none; }
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--side); position: sticky; top: 0; z-index: 5; }
+  .topbar .wordmark { padding: 0; font-size: 16px; }
+  .topbar .store-name { margin-left: 4px; color: var(--muted); font-weight: 500; }
+  .topbar .menu { margin-left: auto; width: 36px; height: 36px; border: 1px solid var(--line-2); border-radius: var(--r); display: grid; place-items: center; color: var(--muted); }
+  .wrap { padding: 20px 16px 40px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:first-child { grid-column: 1 / -1; }
+  .kpi-value { font-size: 22px; }
+  .kpi:first-child .kpi-value { font-size: 28px; }
+  .cols { grid-template-columns: 1fr; }
+  .chart { grid-template-columns: 52px minmax(0, 1fr); }
+  .y, .plot { height: 170px; }
+  table.rows-sm thead { display: none; }
+  table.rows-sm tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  table.rows-sm td { display: block; padding: 0; border: 0; }
+  table.rows-sm td.hide-sm { display: none; }
+  table.rows-sm td:nth-child(1) { grid-column: 1; grid-row: 1; }
+  table.rows-sm td:nth-child(4) { grid-column: 2; grid-row: 1; }
+  table.rows-sm td:nth-child(2) { grid-column: 1; grid-row: 2; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  table.rows-sm td:nth-child(3) { grid-column: 2; grid-row: 2; font-size: 12.5px; margin-top: 4px; text-align: right; }
+  .hide-sm { display: none; }
+  th, td { padding-left: 14px; padding-right: 14px; }
+  .todo a { padding: 11px 14px; }
+  .panel-head { padding: 14px 14px 0; }
+  .panel-body { padding: 12px 14px 16px; }
+  .panel-body.flush { padding: 8px 0 4px; }
+  .head { align-items: flex-start; }
+  .head-right { width: 100%; justify-content: space-between; }
+}
+</style>
+</head>
+<body>
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-1.8-3 1.8-3-1.8-3 1.8zM9 8.5h6M9 12h6M9 15.5h3.5"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="m12 3.5 7.5 4v9L12 20.5l-7.5-4v-9zM4.8 7.7 12 11.5l7.2-3.8M12 11.5v9"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7zM8.2 8.2h.01"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c1.9.7 3.1 2.5 3.5 5.2"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-8l-4.5 3.5v-3.5h-2.5z"/></symbol>
+  <symbol id="gift" viewBox="0 0 24 24"><path d="M4 9.5h16v3H4zM5.5 12.5V20h13v-7.5M12 9.5V20M12 9.5S10.8 5 8.6 5 6.2 7.9 8.5 9.5M12 9.5S13.2 5 15.4 5s2.4 2.9.1 4.5"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14 2.5h-4l-.5 2.5a7.5 7.5 0 0 0-2.6 1.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.5 2.5h4l.5-2.5a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></symbol>
+  <symbol id="updown" viewBox="0 0 24 24"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+  <symbol id="alert" viewBox="0 0 24 24"><path d="M12 4 21 19.5H3zM12 10v4.5M12 17.2h.01"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 7.5V12l3 2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8.5 12.2l2.4 2.4 4.6-4.9"/></symbol>
+  <symbol id="truck" viewBox="0 0 24 24"><path d="M3.5 6.5h10v9h-10zM13.5 9.5h4l3 3v3h-7M7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="side" aria-label="Menu da loja">
+    <div class="wordmark">kernyx<span>.</span></div>
+    <a class="store" href="#" title="Trocar de loja">
+      <span class="store-mark">LJ</span>
+      <span><span class="store-name">Loja do João</span><br><span class="store-role">Administrador</span></span>
+      <svg class="i"><use href="#updown"/></svg>
+    </a>
+    <nav class="nav">
+      <div class="nav-group">
+        <a class="on" href="#"><svg class="i"><use href="#home"/></svg>Visão geral</a>
+        <a href="#"><svg class="i"><use href="#receipt"/></svg>Pedidos<span class="count num">3</span></a>
+        <a href="#"><svg class="i"><use href="#users"/></svg>Clientes</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Catálogo</div>
+        <a href="#"><svg class="i"><use href="#box"/></svg>Produtos</a>
+        <a href="#"><svg class="i"><use href="#tag"/></svg>Cupons</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Atendimento</div>
+        <a href="#"><svg class="i"><use href="#chat"/></svg>Tickets<span class="count num">3</span></a>
+        <a href="#"><svg class="i"><use href="#star"/></svg>Avaliações</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Loja</div>
+        <a href="#"><svg class="i"><use href="#gift"/></svg>Sorteios e cópias</a>
+        <a href="#"><svg class="i"><use href="#list"/></svg>Registro</a>
+        <a href="#"><svg class="i"><use href="#shield"/></svg>Segurança</a>
+        <a href="#"><svg class="i"><use href="#gear"/></svg>Configurações</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="plan">Plano Kex <b>em dia até 20/11</b></div>
+      <div class="me"><span class="avatar">D</span><span class="me-name">davi</span><a href="#">Sair</a></div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span class="wordmark">kernyx<span>.</span></span><span class="store-name">Loja do João</span>
+      <a class="menu" href="#" aria-label="Abrir o menu"><svg class="i"><use href="#menu"/></svg></a>
+    </header>
+
+    <main class="wrap">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Sábado, 24 de outubro</p>
+          <h1>Visão geral</h1>
+        </div>
+        <div class="head-right">
+          <div class="bots"><span><span class="dot ok"></span>Kex online</span><span><span class="dot bad"></span>Nyx parada há 3 h</span></div>
+          <nav class="seg" aria-label="Período"><a href="#">Hoje</a><a href="#">7 dias</a><a class="on" href="#" aria-current="page">30 dias</a><a href="#">Tudo</a></nav>
+        </div>
+      </div>
+
+      <div class="banner" role="status"><svg class="i"><use href="#alert"/></svg>O plano do Kex vence em 3 dias. Depois disso a loja para de aceitar pedidos.<a href="#">Renovar</a></div>
+
+      <section class="kpis" aria-label="Resumo do período">
+        <div class="kpi"><div class="kpi-label">Faturamento</div><div class="kpi-value num">R$ 6.380,53</div><div class="kpi-sub"><span class="up">▲ 25%</span> vs. 30 dias anteriores</div></div>
+        <div class="kpi"><div class="kpi-label">Pedidos pagos</div><div class="kpi-value num">247</div><div class="kpi-sub">de 289 criados</div></div>
+        <div class="kpi"><div class="kpi-label">Valor médio</div><div class="kpi-value num">R$ 24,80</div><div class="kpi-sub"><span class="down">▼ 4%</span> vs. anterior</div></div>
+        <div class="kpi"><div class="kpi-label">Conversão</div><div class="kpi-value num">85%</div><div class="kpi-sub">42 não pagos</div></div>
+        <div class="kpi"><div class="kpi-label">Descontos</div><div class="kpi-value num">R$ 182,50</div><div class="kpi-sub">31 pedidos com cupom</div></div>
+      </section>
+
+      <div class="cols">
+        <section class="panel">
+          <div class="panel-head"><h2 class="panel-title">Faturamento por dia</h2><span class="panel-meta">Últimos 30 dias</span></div>
+          <div class="panel-body">
+            <div class="chart" role="img" aria-label="Faturamento por dia nos últimos 30 dias">
+              <div class="y num"><span>R$ 400</span><span>R$ 200</span><span>R$ 0</span></div>
+              <div class="plot">
+                <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+                  <g class="grid"><line x1="0" x2="300" y1="0.5" y2="0.5" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="50" y2="50" vector-effect="non-scaling-stroke"/><line x1="0" x2="300" y1="99.5" y2="99.5" vector-effect="non-scaling-stroke"/></g>
+                  <g id="bars"></g>
+                </svg>
+              </div>
+              <div class="x num"><span>26/09</span><span>03/10</span><span>10/10</span><span>17/10</span><span>Hoje</span></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="stack">
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Pendências</h2><span class="panel-meta">agora</span></div>
+            <ul class="todo">
+              <li><a href="#"><span class="dot warn"></span>"Já paguei" para conferir<span class="n num">2</span><svg class="i chev"><use href="#chev"/></svg></a></li>
+              <li><a href="#"><span class="dot warn"></span>Pagos esperando entrega<span class="n num">1</span><svg class="i chev"><use href="#chev"/></svg></a></li>
+              <li><a href="#"><span class="dot warn"></span>Tickets abertos<span class="n num">3</span><svg class="i chev"><use href="#chev"/></svg></a></li>
+              <li class="zero"><a href="#"><span class="dot"></span>Aguardando pagamento<span class="n num">4</span><svg class="i chev"><use href="#chev"/></svg></a></li>
+            </ul>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Estoque baixo</h2><span class="panel-meta"><a href="#">Ver produtos</a></span></div>
+            <table>
+              <tbody>
+                <tr><td>Chave Steam aleatória</td><td class="r"><span class="low">2</span> <span class="when">restantes</span></td></tr>
+                <tr><td>Skin exclusiva Neon</td><td class="r"><span class="low">3</span> <span class="when">restantes</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+
+      <div class="cols">
+        <section class="panel">
+          <div class="panel-head"><h2 class="panel-title">Mais vendidos</h2><span class="panel-meta">por faturamento</span></div>
+          <div class="panel-body flush">
+            <table>
+              <thead><tr><th class="rank"></th><th>Produto</th><th class="r">Unid.</th><th class="r">Faturamento</th></tr></thead>
+              <tbody>
+                <tr><td class="rank">1</td><td>VIP Ouro · 30 dias<span class="share"><i class="w100"></i></span></td><td class="r">88</td><td class="r">R$ 2.631,20</td></tr>
+                <tr><td class="rank">2</td><td>Pacote 1.000 moedas<span class="share"><i class="w46"></i></span></td><td class="r">61</td><td class="r">R$ 1.213,90</td></tr>
+                <tr><td class="rank">3</td><td>Chave Steam aleatória<span class="share"><i class="w30"></i></span></td><td class="r">40</td><td class="r">R$ 796,00</td></tr>
+                <tr><td class="rank">4</td><td>Skin exclusiva Neon<span class="share"><i class="w14"></i></span></td><td class="r">25</td><td class="r">R$ 372,50</td></tr>
+                <tr><td class="rank">5</td><td>Cargo Apoiador<span class="share"><i class="w12"></i></span></td><td class="r">33</td><td class="r">R$ 326,70</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2 class="panel-title">Melhores clientes</h2><span class="panel-meta">no período</span></div>
+          <div class="panel-body flush">
+            <table>
+              <thead><tr><th>Cliente</th><th class="r">Pedidos</th><th class="r">Total</th></tr></thead>
+              <tbody>
+                <tr><td><span class="who"><span class="avatar">M</span>marcos.dev</span></td><td class="r">14</td><td class="r">R$ 418,60</td></tr>
+                <tr><td><span class="who"><span class="avatar">L</span>luiza_</span></td><td class="r">9</td><td class="r">R$ 273,10</td></tr>
+                <tr><td><span class="who"><span class="avatar">P</span>pedrinho77</span></td><td class="r">7</td><td class="r">R$ 199,30</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">Últimos pedidos</h2><span class="panel-meta"><a href="#">Ver todos</a></span></div>
+        <div class="panel-body flush">
+          <table class="rows-sm">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Situação</th><th class="r">Total</th><th class="r hide-sm">Quando</th></tr></thead>
+            <tbody>
+              <tr><td><span class="code">PED-1168</span></td><td>luiza_</td><td class="status"><span class="dot warn"></span>Conferir pagamento</td><td class="r">R$ 59,80</td><td class="r when hide-sm">há 4 h</td></tr>
+              <tr><td><span class="code">PED-1179</span></td><td>marcos.dev</td><td class="status"><span class="dot ok"></span>Entregue</td><td class="r">R$ 29,90</td><td class="r when hide-sm">há 12 min</td></tr>
+              <tr><td><span class="code">PED-1146</span></td><td>ana.b</td><td class="status"><span class="dot info"></span>Pago</td><td class="r">R$ 99,00</td><td class="r when hide-sm">há 11 h</td></tr>
+              <tr><td><span class="code">PED-1157</span></td><td>pedrinho77</td><td class="status"><span class="dot"></span>Aguardando pagamento</td><td class="r">R$ 19,90</td><td class="r when hide-sm">há 7 h</td></tr>
+              <tr><td><span class="code">PED-1102</span></td><td>tiago</td><td class="status"><span class="dot bad"></span>Reembolsado</td><td class="r">R$ 29,90</td><td class="r when hide-sm">ontem</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<style>
+  /* Larguras das barrinhas de participação (no painel real: classes geradas ou atributo de SVG, nunca style="") */
+  .share i.w100 { width: 100%; } .share i.w46 { width: 46%; } .share i.w30 { width: 30%; } .share i.w14 { width: 14%; } .share i.w12 { width: 12%; }
+</style>
+<script>
+  // Só para a referência: desenha 30 barras. No painel real isso sai pronto do servidor (atributos do SVG).
+  const values = [126, 144, 162, 175, 184, 300, 188, 180, 168, 154, 140, 126, 0, 112, 112, 115, 125, 142, 158, 280, 220, 235, 245, 252, 255, 252, 312, 225, 208, 195];
+  const max = 400, n = values.length, gap = 1.6, w = (300 - gap * (n - 1)) / n;
+  const g = document.getElementById("bars");
+  values.forEach((v, i) => {
+    const h = v === 0 ? 1 : (v / max) * 100;
+    const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    r.setAttribute("x", (i * (w + gap)).toFixed(2));
+    r.setAttribute("y", (100 - h).toFixed(2));
+    r.setAttribute("width", w.toFixed(2));
+    r.setAttribute("height", h.toFixed(2));
+    if (v === 0) r.setAttribute("class", "zero");
+    if (i === n - 1) r.setAttribute("class", "last");
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
+    t.textContent = `R$ ${v},00`;
+    r.appendChild(t);
+    g.appendChild(r);
+  });
+</script>
+</body>
+</html>
