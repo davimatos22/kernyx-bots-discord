@@ -163,7 +163,7 @@ docs/               manual, arquitetura, segurança, testes e implantação
 
 ## Autor
 
-Feito por **Davi Boscato de Matos**. Os personagens Kex e Nyx e a marca Kernyx fazem parte do projeto.
+Idealizado e dirigido por **Davi Boscato de Matos**: a ideia, a marca e os personagens Kex e Nyx, cada função e tela, as regras de pagamento e segurança e os testes nos servidores do Discord. O código foi escrito com o **[Claude Code](https://claude.com/claude-code)** (assistente de programação com IA), sob a direção e a revisão dele, passo a passo.
 
 ## Licença
 
